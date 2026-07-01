@@ -13,6 +13,7 @@ com\pos\model\User.class
 com\pos\dao\CategoryDAO.class
 com\pos\controller\LoginController.class
 com\pos\dao\ProductDAO.class
+com\pos\util\CurrencyFormatter.class
 com\pos\view\ProductView.class
 com\pos\view\SidebarPanel.class
 com\pos\view\ReportView$1.class

@@ -11,6 +11,7 @@ import javax.swing.table.DefaultTableModel;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import com.pos.util.CurrencyFormatter;
 
 /**
  *
@@ -88,6 +89,7 @@ public class TransactionView extends javax.swing.JPanel {
         lblTotal.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblTotal.setText("Total: Rp 0");
 
+        btnRemove.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/icons8-trash-can-20.png"))); // NOI18N
         btnRemove.setText("Hapus Item Terpilih");
         btnRemove.setToolTipText("");
         btnRemove.addActionListener(this::btnRemoveActionPerformed);
@@ -108,7 +110,8 @@ public class TransactionView extends javax.swing.JPanel {
                             .addGroup(layout.createSequentialGroup()
                                 .addGap(10, 10, 10)
                                 .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 181, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(0, 0, Short.MAX_VALUE))))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE))))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(jLabel1)
@@ -122,19 +125,19 @@ public class TransactionView extends javax.swing.JPanel {
                         .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(34, 34, 34))
             .addGroup(layout.createSequentialGroup()
-                .addGap(167, 167, 167)
-                .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(btnRemove, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(445, 445, 445)
+                .addComponent(btnRemove, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(btnPay, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(119, Short.MAX_VALUE))
+                .addContainerGap(89, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(10, 10, 10)
-                .addComponent(lblTitle)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTitle)
+                    .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
@@ -146,10 +149,9 @@ public class TransactionView extends javax.swing.JPanel {
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 364, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnRemove)
+                    .addComponent(btnRemove, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnPay))
-                .addContainerGap(49, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -237,7 +239,7 @@ private void removeFromCart() {
 private void updateTotal() {
     BigDecimal total = BigDecimal.ZERO;
     for (TransactionDetail d : cart) total = total.add(d.getSubtotal());
-    lblTotal.setText("Total: Rp " + total.toPlainString());
+    lblTotal.setText("Total: " + CurrencyFormatter.format(total));
 }
 
 private void processPayment() {
@@ -250,7 +252,7 @@ private void processPayment() {
     for (TransactionDetail d : cart) total = total.add(d.getSubtotal());
 
     String input = javax.swing.JOptionPane.showInputDialog(this,
-            "Total belanja: Rp " + total.toPlainString() + "\nMasukkan jumlah pembayaran:");
+            "Total belanja: " + CurrencyFormatter.format(total) + "\nMasukkan jumlah pembayaran:");
     if (input == null) return;
 
     try {
@@ -261,7 +263,7 @@ private void processPayment() {
         } else {
             BigDecimal change = payment.subtract(total);
             javax.swing.JOptionPane.showMessageDialog(this,
-                    "Transaksi berhasil!\nKembalian: Rp " + change.toPlainString());
+                    "Transaksi berhasil!\nKembalian: " + CurrencyFormatter.format(change));
             cart.clear();
             cartModel.setRowCount(0);
             updateTotal();

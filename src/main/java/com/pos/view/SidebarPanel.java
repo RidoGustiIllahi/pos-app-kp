@@ -63,14 +63,20 @@ public class SidebarPanel extends javax.swing.JPanel {
         lblUserRole.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblUserRole.setText("jLabel2");
 
+        btnTransaksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/icons8-edit-property-20.png"))); // NOI18N
         btnTransaksi.setText("Transaksi Penjualan");
 
+        btnProduk.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/manage produk.png"))); // NOI18N
         btnProduk.setText("Manajemen Produk");
 
+        btnUser.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/manage user.png"))); // NOI18N
         btnUser.setText("Manajemen User");
+        btnUser.addActionListener(this::btnUserActionPerformed);
 
+        btnLaporan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/laporan penjuallan.png"))); // NOI18N
         btnLaporan.setText("Laporan Penjualan");
 
+        btnLogout.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/logout.png"))); // NOI18N
         btnLogout.setText("Logout");
         btnLogout.setToolTipText("");
         btnLogout.addActionListener(this::btnLogoutActionPerformed);
@@ -119,7 +125,7 @@ public class SidebarPanel extends javax.swing.JPanel {
                 .addComponent(btnUser)
                 .addGap(18, 18, 18)
                 .addComponent(btnLaporan)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 117, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 97, Short.MAX_VALUE)
                 .addComponent(btnLogout)
                 .addGap(25, 25, 25))
         );
@@ -128,6 +134,10 @@ public class SidebarPanel extends javax.swing.JPanel {
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnLogoutActionPerformed
+
+    private void btnUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnUserActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

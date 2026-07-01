@@ -71,7 +71,7 @@
               <Component id="btnUser" min="-2" max="-2" attributes="0"/>
               <EmptySpace type="separate" max="-2" attributes="0"/>
               <Component id="btnLaporan" min="-2" max="-2" attributes="0"/>
-              <EmptySpace pref="117" max="32767" attributes="0"/>
+              <EmptySpace pref="97" max="32767" attributes="0"/>
               <Component id="btnLogout" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="25" max="-2" attributes="0"/>
           </Group>
@@ -102,26 +102,44 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnTransaksi">
       <Properties>
+        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+          <Image iconType="3" name="/Image/icons8-edit-property-20.png"/>
+        </Property>
         <Property name="text" type="java.lang.String" value="Transaksi Penjualan"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JButton" name="btnProduk">
       <Properties>
+        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+          <Image iconType="3" name="/Image/manage produk.png"/>
+        </Property>
         <Property name="text" type="java.lang.String" value="Manajemen Produk"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JButton" name="btnUser">
       <Properties>
+        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+          <Image iconType="3" name="/Image/manage user.png"/>
+        </Property>
         <Property name="text" type="java.lang.String" value="Manajemen User"/>
       </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnUserActionPerformed"/>
+      </Events>
     </Component>
     <Component class="javax.swing.JButton" name="btnLaporan">
       <Properties>
+        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+          <Image iconType="3" name="/Image/laporan penjuallan.png"/>
+        </Property>
         <Property name="text" type="java.lang.String" value="Laporan Penjualan"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JButton" name="btnLogout">
       <Properties>
+        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+          <Image iconType="3" name="/Image/logout.png"/>
+        </Property>
         <Property name="text" type="java.lang.String" value="Logout"/>
         <Property name="toolTipText" type="java.lang.String" value=""/>
       </Properties>

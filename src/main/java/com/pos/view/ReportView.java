@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import com.pos.util.CurrencyFormatter;
 
 /**
  *
@@ -111,25 +112,27 @@ public class ReportView extends javax.swing.JPanel {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(0, 0, Short.MAX_VALUE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(6, 6, 6)
-                                .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 262, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGap(6, 687, Short.MAX_VALUE)
                                 .addComponent(btnBestSeller)
-                                .addGap(36, 36, 36)))))
+                                .addGap(36, 36, 36))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 262, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(50, 50, 50)))))
                 .addGap(43, 43, 43))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(29, 29, 29)
+                .addGap(16, 16, 16)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTotal)
+                    .addComponent(lblTitle))
+                .addGap(36, 36, 36)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(btnBestSeller)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblTitle)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel1)
                             .addComponent(txtStartDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -138,9 +141,8 @@ public class ReportView extends javax.swing.JPanel {
                             .addComponent(btnShow))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 287, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(lblTotal)))
-                .addContainerGap(36, Short.MAX_VALUE))
+                        .addGap(34, 34, 34)))
+                .addContainerGap(19, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -181,15 +183,15 @@ private void loadReport() {
         tableModel.addRow(new Object[]{
                 t.getTransactionCode(),
                 t.getUsername(),
-                t.getTotal(),
-                t.getPayment(),
-                t.getChangeAmount(),
+                CurrencyFormatter.format(t.getTotal()),
+                CurrencyFormatter.format(t.getPayment()),
+                CurrencyFormatter.format(t.getChangeAmount()),
                 t.getTransactionDate() != null ? t.getTransactionDate().format(DATE_FORMAT) : ""
         });
     }
 
     BigDecimal total = controller.getTotalSales(transactions);
-    lblTotal.setText("Total Penjualan: Rp " + total.toPlainString());
+    lblTotal.setText("Total Penjualan: " + CurrencyFormatter.format(total));
 }
 
 private void showBestSellers() {
@@ -214,7 +216,9 @@ private void showBestSellers() {
         }
     };
     for (Object[] row : bestSellers) {
-        bsModel.addRow(row);
+        Object[] formattedRow = row.clone();
+        formattedRow[2] = CurrencyFormatter.format((BigDecimal) row[2]);
+        bsModel.addRow(formattedRow);
     }
     javax.swing.JTable bsTable = new javax.swing.JTable(bsModel);
     javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(bsTable);
