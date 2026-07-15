@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.controller;
-
-/**
- *
- * @author ridog
- */
 
 import com.pos.dao.TransactionDAO;
 import com.pos.model.Transaction;
@@ -15,7 +6,11 @@ import com.pos.model.Transaction;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * Controller untuk laporan penjualan.
+ */
 public class ReportController {
+
     private final TransactionDAO transactionDAO = new TransactionDAO();
 
     public List<Transaction> getTransactions(String startDate, String endDate) {

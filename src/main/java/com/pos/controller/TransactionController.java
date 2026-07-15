@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.controller;
-
-/**
- *
- * @author ridog
- */
 
 import com.pos.dao.TransactionDAO;
 import com.pos.model.Transaction;
@@ -19,23 +10,43 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+/**
+ * Controller untuk proses transaksi penjualan (kasir).
+ */
 public class TransactionController {
+
     private final TransactionDAO transactionDAO = new TransactionDAO();
+    private String lastError;
+
+    public String getLastError() {
+        return lastError;
+    }
 
     /**
      * Memproses transaksi: validasi pembayaran, generate kode transaksi,
      * lalu menyimpan transaksi beserta detail dan mengurangi stok produk.
      *
-     * @return null jika berhasil, atau pesan error jika gagal.
+     * @return objek Transaction (berisi kode transaksi, dsb) jika berhasil,
+     *         atau null jika gagal — pesan errornya bisa diambil lewat getLastError().
      */
-    public String processTransaction(List<TransactionDetail> cart, BigDecimal payment) {
-        if (cart == null || cart.isEmpty()) return "Keranjang masih kosong";
-        if (payment == null) return "Jumlah pembayaran tidak valid";
+    public Transaction processTransaction(List<TransactionDetail> cart, BigDecimal payment) {
+        lastError = null;
+        if (cart == null || cart.isEmpty()) {
+            lastError = "Keranjang masih kosong";
+            return null;
+        }
+        if (payment == null) {
+            lastError = "Jumlah pembayaran tidak valid";
+            return null;
+        }
 
         BigDecimal total = BigDecimal.ZERO;
         for (TransactionDetail d : cart) total = total.add(d.getSubtotal());
 
-        if (payment.compareTo(total) < 0) return "Jumlah pembayaran kurang dari total belanja";
+        if (payment.compareTo(total) < 0) {
+            lastError = "Jumlah pembayaran kurang dari total belanja";
+            return null;
+        }
 
         Transaction trx = new Transaction();
         trx.setTransactionCode(generateTransactionCode());
@@ -46,7 +57,11 @@ public class TransactionController {
         trx.setDetails(cart);
 
         boolean success = transactionDAO.saveTransaction(trx);
-        return success ? null : "Transaksi gagal disimpan, periksa kembali ketersediaan stok produk";
+        if (!success) {
+            lastError = "Transaksi gagal disimpan, periksa kembali ketersediaan stok produk";
+            return null;
+        }
+        return trx;
     }
 
     private String generateTransactionCode() {

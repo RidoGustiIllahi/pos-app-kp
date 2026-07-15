@@ -1,17 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.util;
-
-/**
- *
- * @author ridog
- */
 
 import com.pos.model.User;
 
+/**
+ * Menyimpan informasi user yang sedang login selama aplikasi berjalan.
+ * Digunakan untuk pengecekan role (admin/kasir) di seluruh aplikasi.
+ */
 public class SessionManager {
+
     private static User currentUser;
 
     private SessionManager() {

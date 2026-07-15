@@ -1,17 +1,11 @@
 package com.pos.model;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author ridog
- */
-
 import java.math.BigDecimal;
 
+/**
+ * Model TransactionDetail - merepresentasikan tabel `transaction_details`.
+ * Satu baris = satu item produk dalam sebuah transaksi.
+ */
 public class TransactionDetail {
     private int id;
     private int transactionId;

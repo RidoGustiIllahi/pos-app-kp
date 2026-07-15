@@ -1,18 +1,12 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.model;
-
-/**
- *
- * @author ridog
- */
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Model Transaction - merepresentasikan tabel `transactions` (header transaksi).
+ */
 public class Transaction {
     private int id;
     private String transactionCode;

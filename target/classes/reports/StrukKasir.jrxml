@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="StrukKasir" pageWidth="164" pageHeight="842" columnWidth="144" leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10" uuid="a1b2c3d4-e5f6-4a1b-8c2d-9e0f1a2b3c4d">
+	<property name="ireport.zoom" value="1.9487171000000014"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="P_TRANSACTION_CODE" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT
+    t.transaction_code,
+    t.transaction_date,
+    u.full_name   AS nama_kasir,
+    d.product_name,
+    d.quantity,
+    d.price,
+    d.subtotal,
+    t.total,
+    t.payment,
+    t.change_amount
+FROM transactions t
+JOIN users u               ON u.id = t.user_id
+JOIN transaction_details d ON d.transaction_id = t.id
+WHERE t.transaction_code = $P{P_TRANSACTION_CODE}
+ORDER BY d.id]]>
+	</queryString>
+	<field name="transaction_code" class="java.lang.String"/>
+	<field name="transaction_date" class="java.sql.Timestamp"/>
+	<field name="nama_kasir" class="java.lang.String"/>
+	<field name="product_name" class="java.lang.String"/>
+	<field name="quantity" class="java.lang.Integer"/>
+	<field name="price" class="java.math.BigDecimal"/>
+	<field name="subtotal" class="java.math.BigDecimal"/>
+	<field name="total" class="java.math.BigDecimal"/>
+	<field name="payment" class="java.math.BigDecimal"/>
+	<field name="change_amount" class="java.math.BigDecimal"/>
+	<variable name="varSubTotal" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{subtotal}]]></variableExpression>
+	</variable>
+	<variable name="varTotalQty" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{quantity}]]></variableExpression>
+	</variable>
+	<title>
+		<band height="112">
+			<textField>
+				<reportElement x="0" y="0" width="144" height="16" uuid="8362524a-a4e6-4874-a081-19e6da2b9b2f"/>
+				<textElement textAlignment="Center">
+					<font fontName="Monospaced" size="13" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Kidou Shop"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="0" width="144" height="27" uuid="6bf013d4-9307-43cd-8b82-d4b2c3aec0df"/>
+				<textElement textAlignment="Center">
+					<font fontName="Monospaced" size="6"/>
+				</textElement>
+				<text><![CDATA[Jl. PH.H. Mustofa No. 23, Neglasari, Kec. Cibeunying Kaler, Kota Bandung, Jawa Barat 40124]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="27" width="144" height="11" uuid="fe3c3ade-e478-4f60-b7c5-2c6c21009266"/>
+				<textElement textAlignment="Center">
+					<font fontName="Monospaced" size="6"/>
+				</textElement>
+				<text><![CDATA[Telp. 0987 654 321]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="41" width="144" height="1" uuid="501de532-fd2b-4187-8212-109c2143b4b0"/>
+				<graphicElement>
+					<pen lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<textField pattern="dd-MM-yyyy HH:mm">
+				<reportElement x="0" y="45" width="90" height="11" uuid="ca6d7a3d-9c82-44f4-9733-02a385b9843b"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{transaction_date}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="90" y="45" width="54" height="11" uuid="0a71a1db-7e63-4187-a1ba-b01510e40bdd"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nama_kasir}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="56" width="144" height="11" uuid="08a38e66-8596-4d52-9a08-dcdeb7d0309a"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{transaction_code}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="70" width="144" height="1" uuid="4cc6124a-dc2c-4d60-9533-58375a7bbcaf"/>
+				<graphicElement>
+					<pen lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+		</band>
+	</title>
+	<detail>
+		<band height="26">
+			<textField>
+				<reportElement x="0" y="0" width="144" height="11" uuid="037672f2-48ef-4ec0-942e-cf7a0edc7690"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{product_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="11" width="80" height="11" uuid="db46c1df-3ca2-4181-85d7-801f75e1c8d1"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{quantity} + " x " + "Rp. " + new java.text.DecimalFormat("#,##0").format($F{price})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="80" y="11" width="64" height="11" uuid="54eee06d-439e-48b1-b5c1-e99947e891da"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Rp. " + new java.text.DecimalFormat("#,##0").format($F{subtotal})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="150">
+			<line>
+				<reportElement x="0" y="0" width="144" height="1" uuid="13370c23-7b87-4734-b4b9-ab2ee0bbab97"/>
+				<graphicElement>
+					<pen lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<textField>
+				<reportElement x="0" y="6" width="144" height="11" uuid="ad7aa63f-e048-4836-9afd-8752cb8e9474"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Total QTY : " + $V{varTotalQty}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="19" width="144" height="1" uuid="085a4f2e-e5cc-41b2-84a3-1017deb4d97c"/>
+				<graphicElement>
+					<pen lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="0" y="25" width="70" height="11" uuid="a29296e8-d233-4843-89cd-11ba50ec43ab"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<text><![CDATA[Sub Total]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="70" y="25" width="74" height="11" uuid="529592c9-bc54-4f79-89cc-5bdc1a5c0df4"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Rp. " + new java.text.DecimalFormat("#,##0").format($V{varSubTotal})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="38" width="70" height="13" uuid="279047c1-d354-4f2c-9354-c43fa5f8041f"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="70" y="38" width="74" height="13" uuid="39036985-374c-4b0c-8385-cdc7fc94b5b1"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Rp. " + new java.text.DecimalFormat("#,##0").format($F{total})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="53" width="70" height="11" uuid="9ed13445-22ce-4357-93c9-b07340c9e171"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<text><![CDATA[Bayar]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="70" y="53" width="74" height="11" uuid="f5d026ff-c7be-4ced-abc0-464eaa6243c8"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Rp. " + new java.text.DecimalFormat("#,##0").format($F{payment})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="65" width="70" height="11" uuid="fbb89937-c80b-4fa3-a471-b960727e6ae1"/>
+				<textElement textAlignment="Left">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<text><![CDATA[Kembali]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="70" y="65" width="74" height="11" uuid="811685c9-bc43-42cb-a411-0c3b4b266703"/>
+				<textElement textAlignment="Right">
+					<font fontName="Monospaced" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Rp. " + new java.text.DecimalFormat("#,##0").format($F{change_amount})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="90" width="144" height="11" uuid="f1018848-4f36-4cb8-9773-6dad8bad9c3c"/>
+				<textElement textAlignment="Center">
+					<font fontName="Monospaced" size="7" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Terima kasih telah berbelanja]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="102" width="144" height="11" uuid="7c31d7a9-41bf-4bb1-b3a2-88e45d3f608f"/>
+				<textElement textAlignment="Center">
+					<font fontName="Monospaced" size="6"/>
+				</textElement>
+				<text><![CDATA[Kritik & saran silakan hubungi kami]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

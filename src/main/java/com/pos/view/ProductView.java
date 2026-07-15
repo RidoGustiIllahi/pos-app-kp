@@ -210,7 +210,28 @@ private void showProductForm(Product existing) {
         }
     }
 
-    javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(5, 2, 5, 5));
+    // ============================================================
+    // 🖼️ KOMPONEN GAMBAR (LANGKAH 8)
+    // ============================================================
+    javax.swing.JButton btnImage = new javax.swing.JButton("Pilih Gambar...");
+    javax.swing.JLabel lblImagePath = new javax.swing.JLabel(existing != null && existing.getImagePath() != null
+            ? existing.getImagePath() : "Belum ada gambar");
+    lblImagePath.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 10));
+    lblImagePath.setForeground(java.awt.Color.GRAY);
+
+    btnImage.addActionListener(e -> {
+        javax.swing.JFileChooser fc = new javax.swing.JFileChooser();
+        fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+                "Gambar (jpg, png)", "jpg", "jpeg", "png"));
+        if (fc.showOpenDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
+            lblImagePath.setText(fc.getSelectedFile().getAbsolutePath());
+        }
+    });
+
+    // ============================================================
+    // PANEL FORM - GridLayout 7x2 (5 input + 2 gambar)
+    // ============================================================
+    javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(7, 2, 5, 5));  // ← 5 diubah jadi 7
     panel.add(new javax.swing.JLabel("Kode Produk:"));
     panel.add(txtCode);
     panel.add(new javax.swing.JLabel("Nama Produk:"));
@@ -222,6 +243,20 @@ private void showProductForm(Product existing) {
     panel.add(new javax.swing.JLabel("Stok:"));
     panel.add(txtStock);
 
+    // ============================================================
+    // 🖼️ TAMBAHKAN KOMPONEN GAMBAR KE PANEL (Baris ke-6 & 7)
+    // ============================================================
+    // Baris ke-6: Label "Gambar:" + Tombol "Pilih Gambar..."
+    panel.add(new javax.swing.JLabel("Gambar:"));
+    panel.add(btnImage);
+
+    // Baris ke-7: Label kosong (spacer) + Label path gambar
+    panel.add(new javax.swing.JLabel(""));  // spacer
+    panel.add(lblImagePath);
+
+    // ============================================================
+    // TAMPILKAN DIALOG
+    // ============================================================
     int result = javax.swing.JOptionPane.showConfirmDialog(this, panel,
             existing != null ? "Edit Produk" : "Tambah Produk", javax.swing.JOptionPane.OK_CANCEL_OPTION);
 
@@ -234,6 +269,11 @@ private void showProductForm(Product existing) {
             p.setCategoryId(selectedCategory != null ? selectedCategory.getId() : 0);
             p.setPrice(new BigDecimal(txtPrice.getText().trim()));
             p.setStock(Integer.parseInt(txtStock.getText().trim()));
+
+            // ============================================================
+            // 🖼️ SIMPAN PATH GAMBAR (LANGKAH 8)
+            // ============================================================
+            p.setImagePath(lblImagePath.getText().equals("Belum ada gambar") ? null : lblImagePath.getText());
 
             String error = existing != null ? controller.updateProduct(p) : controller.addProduct(p);
             if (error != null) {

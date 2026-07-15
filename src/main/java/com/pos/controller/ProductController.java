@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.controller;
-
-/**
- *
- * @author ridog
- */
 
 import com.pos.dao.CategoryDAO;
 import com.pos.dao.ProductDAO;
@@ -16,7 +7,11 @@ import com.pos.model.Product;
 
 import java.util.List;
 
+/**
+ * Controller untuk manajemen produk: validasi data sebelum disimpan ke database.
+ */
 public class ProductController {
+
     private final ProductDAO productDAO = new ProductDAO();
     private final CategoryDAO categoryDAO = new CategoryDAO();
 

@@ -1,13 +1,8 @@
 package com.pos.model;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 /**
- *
- * @author ridog
+ * Model User - merepresentasikan tabel `users`.
+ * Role hanya boleh "admin" atau "kasir".
  */
 public class User {
     private int id;

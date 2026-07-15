@@ -1,19 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.util;
-
-/**
- *
- * @author ridog
- */
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
+/**
+ * Utility untuk hashing password menggunakan SHA-256.
+ * Password TIDAK PERNAH disimpan dalam bentuk plain text di database.
+ */
 public class PasswordUtil {
+
     private PasswordUtil() {
     }
 

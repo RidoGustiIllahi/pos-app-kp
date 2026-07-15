@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.dao;
-
-/**
- *
- * @author ridog
- */
 
 import com.pos.database.DatabaseConnection;
 import com.pos.model.User;
@@ -20,7 +11,12 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Data Access Object untuk tabel `users`.
+ * Menangani autentikasi login dan manajemen user (khusus admin).
+ */
 public class UserDAO {
+
     public User login(String username, String plainPassword) {
         String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
         try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
@@ -36,7 +32,7 @@ public class UserDAO {
         }
         return null;
     }
-    
+
     public List<User> getAllUsers() {
         List<User> list = new ArrayList<>();
         String sql = "SELECT * FROM users ORDER BY id";
@@ -50,7 +46,7 @@ public class UserDAO {
         }
         return list;
     }
-    
+
     public boolean usernameExists(String username) {
         String sql = "SELECT id FROM users WHERE username = ?";
         try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
@@ -77,7 +73,7 @@ public class UserDAO {
             return false;
         }
     }
-    
+
     /**
      * @param changePassword jika true, password ikut diperbarui (di-hash ulang).
      */

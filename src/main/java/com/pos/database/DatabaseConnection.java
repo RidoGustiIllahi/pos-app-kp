@@ -1,23 +1,18 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.database;
-
-/**
- *
- * @author ridog
- */
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+/**
+ * Mengelola koneksi ke database MySQL.
+ * UBAH konfigurasi URL, USER, dan PASSWORD sesuai environment Anda.
+ */
 public class DatabaseConnection {
-    //private static final String URL = "jdbc:mysql://localhost:3306/pos-app-kp?useSSL=false&serverTimezone=Asia/Jakarta";
+
     private static final String URL = "jdbc:mysql://localhost:3306/pos_db?useSSL=false&serverTimezone=Asia/Jakarta";
     private static final String USER = "root";
-    private static final String PASSWORD = "";
+    private static final String PASSWORD = ""; // sesuaikan dengan password MySQL Anda
 
     private static Connection connection;
 

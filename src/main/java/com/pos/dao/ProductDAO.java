@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.dao;
-
-/**
- *
- * @author ridog
- */
 
 import com.pos.database.DatabaseConnection;
 import com.pos.model.Product;
@@ -19,7 +10,11 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Data Access Object untuk tabel `products`.
+ */
 public class ProductDAO {
+
     public List<Product> getAllProducts() {
         List<Product> list = new ArrayList<>();
         String sql = "SELECT p.*, c.name AS category_name FROM products p " +
@@ -68,13 +63,15 @@ public class ProductDAO {
     }
 
     public boolean addProduct(Product p) {
-        String sql = "INSERT INTO products (code, name, category_id, price, stock) VALUES (?, ?, ?, ?, ?)";
+        //  PERUBAHAN: Menambahkan image_path ke query INSERT
+        String sql = "INSERT INTO products (code, name, category_id, price, stock, image_path) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
             ps.setString(1, p.getCode());
             ps.setString(2, p.getName());
             ps.setInt(3, p.getCategoryId());
             ps.setBigDecimal(4, p.getPrice());
             ps.setInt(5, p.getStock());
+            ps.setString(6, p.getImagePath()); //  TAMBAHAN: set image_path
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -83,14 +80,16 @@ public class ProductDAO {
     }
 
     public boolean updateProduct(Product p) {
-        String sql = "UPDATE products SET code=?, name=?, category_id=?, price=?, stock=? WHERE id=?";
+        //  PERUBAHAN: Menambahkan image_path ke query UPDATE
+        String sql = "UPDATE products SET code=?, name=?, category_id=?, price=?, stock=?, image_path=? WHERE id=?";
         try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
             ps.setString(1, p.getCode());
             ps.setString(2, p.getName());
             ps.setInt(3, p.getCategoryId());
             ps.setBigDecimal(4, p.getPrice());
             ps.setInt(5, p.getStock());
-            ps.setInt(6, p.getId());
+            ps.setString(6, p.getImagePath()); //  TAMBAHAN: set image_path
+            ps.setInt(7, p.getId());
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -118,6 +117,7 @@ public class ProductDAO {
         p.setCategoryName(rs.getString("category_name"));
         p.setPrice(rs.getBigDecimal("price"));
         p.setStock(rs.getInt("stock"));
+        p.setImagePath(rs.getString("image_path")); //  TAMBAHAN: mapping image_path dari database
         return p;
     }
 }

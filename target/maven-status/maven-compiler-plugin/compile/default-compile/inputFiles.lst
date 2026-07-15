@@ -1,26 +1,29 @@
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\controller\LoginController.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\controller\ProductController.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\controller\ReportController.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\controller\TransactionController.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\controller\UserController.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\dao\CategoryDAO.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\dao\ProductDAO.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\dao\TransactionDAO.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\dao\UserDAO.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\database\DatabaseConnection.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\Main.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\model\Category.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\model\Product.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\model\Transaction.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\model\TransactionDetail.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\model\User.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\util\CurrencyFormatter.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\util\PasswordUtil.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\util\SessionManager.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\view\LoginView.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\view\MainView.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\view\ProductView.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\view\ReportView.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\view\SidebarPanel.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\view\TransactionView.java
-C:\Users\Pongo\Documents\KP-pos\pos-app-kp\src\main\java\com\pos\view\UserManagementView.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\controller\LoginController.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\controller\ProductController.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\controller\ReportController.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\controller\TransactionController.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\controller\UserController.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\dao\CategoryDAO.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\dao\ProductDAO.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\dao\TransactionDAO.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\dao\UserDAO.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\database\DatabaseConnection.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\Main.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\model\Category.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\model\Product.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\model\Transaction.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\model\TransactionDetail.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\model\User.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\util\CurrencyFormatter.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\util\PasswordUtil.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\util\ReceiptPrinter.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\util\SessionManager.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\LoginView.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\MainView.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\ProductCardPanel.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\ProductView.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\ReportView.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\SidebarPanel.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\TransactionView.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\UserManagementView.java
+C:\Users\Pongo\Documents\backup poss-app\pos-app-backup\src\main\java\com\pos\view\WrapLayout.java

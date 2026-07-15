@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.dao;
-
-/**
- *
- * @author ridog
- */
 
 import com.pos.database.DatabaseConnection;
 import com.pos.model.Transaction;
@@ -23,7 +14,13 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Data Access Object untuk tabel `transactions` dan `transaction_details`.
+ * Proses penyimpanan transaksi menggunakan JDBC transaction (commit/rollback)
+ * agar data header, detail, dan pengurangan stok selalu konsisten (atomic).
+ */
 public class TransactionDAO {
+
     public boolean saveTransaction(Transaction trx) {
         Connection conn = DatabaseConnection.getConnection();
         String sqlTrx = "INSERT INTO transactions (transaction_code, user_id, total, payment, change_amount) VALUES (?, ?, ?, ?, ?)";

@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.pos.dao;
-
-/**
- *
- * @author ridog
- */
 
 import com.pos.database.DatabaseConnection;
 import com.pos.model.Category;
@@ -19,7 +10,11 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Data Access Object untuk tabel `categories`.
+ */
 public class CategoryDAO {
+
     public List<Category> getAllCategories() {
         List<Category> list = new ArrayList<>();
         String sql = "SELECT * FROM categories ORDER BY name";
