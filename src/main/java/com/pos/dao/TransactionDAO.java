@@ -87,6 +87,54 @@ public class TransactionDAO {
         }
     }
 
+    public List<Transaction> getAllTransactions() {
+        List<Transaction> list = new ArrayList<>();
+        String sql = "SELECT t.*, u.full_name AS cashier_name FROM transactions t " +
+                     "JOIN users u ON t.user_id = u.id ORDER BY t.transaction_date DESC";
+        try (Statement st = DatabaseConnection.getConnection().createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) list.add(mapTransaction(rs));
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<Transaction> getTransactionsByMonth(int year, int month) {
+        List<Transaction> list = new ArrayList<>();
+        String sql = "SELECT t.*, u.full_name AS cashier_name FROM transactions t " +
+                     "JOIN users u ON t.user_id = u.id " +
+                     "WHERE YEAR(t.transaction_date) = ? AND MONTH(t.transaction_date) = ? " +
+                     "ORDER BY t.transaction_date DESC";
+        try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
+            ps.setInt(1, year);
+            ps.setInt(2, month);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(mapTransaction(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<Transaction> getTransactionsByYear(int year) {
+        List<Transaction> list = new ArrayList<>();
+        String sql = "SELECT t.*, u.full_name AS cashier_name FROM transactions t " +
+                     "JOIN users u ON t.user_id = u.id " +
+                     "WHERE YEAR(t.transaction_date) = ? " +
+                     "ORDER BY t.transaction_date DESC";
+        try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
+            ps.setInt(1, year);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(mapTransaction(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     public List<Transaction> getTransactionsByDateRange(String startDate, String endDate) {
         List<Transaction> list = new ArrayList<>();
         String sql = "SELECT t.*, u.full_name AS cashier_name FROM transactions t " +
@@ -97,24 +145,26 @@ public class TransactionDAO {
             ps.setString(1, startDate);
             ps.setString(2, endDate);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Transaction t = new Transaction();
-                    t.setId(rs.getInt("id"));
-                    t.setTransactionCode(rs.getString("transaction_code"));
-                    t.setUserId(rs.getInt("user_id"));
-                    t.setUsername(rs.getString("cashier_name"));
-                    t.setTotal(rs.getBigDecimal("total"));
-                    t.setPayment(rs.getBigDecimal("payment"));
-                    t.setChangeAmount(rs.getBigDecimal("change_amount"));
-                    Timestamp ts = rs.getTimestamp("transaction_date");
-                    t.setTransactionDate(ts != null ? ts.toLocalDateTime() : null);
-                    list.add(t);
-                }
+                while (rs.next()) list.add(mapTransaction(rs));
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return list;
+    }
+
+    private Transaction mapTransaction(ResultSet rs) throws SQLException {
+        Transaction t = new Transaction();
+        t.setId(rs.getInt("id"));
+        t.setTransactionCode(rs.getString("transaction_code"));
+        t.setUserId(rs.getInt("user_id"));
+        t.setUsername(rs.getString("cashier_name"));
+        t.setTotal(rs.getBigDecimal("total"));
+        t.setPayment(rs.getBigDecimal("payment"));
+        t.setChangeAmount(rs.getBigDecimal("change_amount"));
+        Timestamp ts = rs.getTimestamp("transaction_date");
+        t.setTransactionDate(ts != null ? ts.toLocalDateTime() : null);
+        return t;
     }
 
     public List<TransactionDetail> getDetailsByTransactionId(int transactionId) {
@@ -141,17 +191,39 @@ public class TransactionDAO {
         return list;
     }
 
+    /**
+     * @param startDate boleh null (berarti tanpa filter tanggal / sepanjang waktu)
+     * @param endDate   boleh null (berarti tanpa filter tanggal / sepanjang waktu)
+     */
     public List<Object[]> getBestSellingProducts(String startDate, String endDate, int limit) {
+        return queryProductSales(startDate, endDate, "DESC", limit);
+    }
+
+    /** Produk paling SEDIKIT/tidak laku (termasuk yang belum pernah terjual sama sekali = qty 0). */
+    public List<Object[]> getWorstSellingProducts(String startDate, String endDate, int limit) {
+        return queryProductSales(startDate, endDate, "ASC", limit);
+    }
+
+    private List<Object[]> queryProductSales(String startDate, String endDate, String orderDirection, int limit) {
         List<Object[]> list = new ArrayList<>();
-        String sql = "SELECT td.product_name, SUM(td.quantity) AS total_qty, SUM(td.subtotal) AS total_sales " +
-                     "FROM transaction_details td " +
-                     "JOIN transactions t ON td.transaction_id = t.id " +
-                     "WHERE DATE(t.transaction_date) BETWEEN ? AND ? " +
-                     "GROUP BY td.product_name ORDER BY total_qty DESC LIMIT ?";
+        boolean hasDateFilter = startDate != null && endDate != null;
+        // Filter tanggal diletakkan di kondisi JOIN (bukan WHERE), supaya produk yang
+        // TIDAK PERNAH terjual sama sekali (LEFT JOIN menghasilkan NULL) tetap ikut
+        // muncul dengan total_qty = 0 -- ini penting untuk mendeteksi "produk kurang laku".
+        String joinCondition = "td.product_id = p.id" + (hasDateFilter
+                ? " AND td.transaction_id IN (SELECT id FROM transactions WHERE DATE(transaction_date) BETWEEN ? AND ?)"
+                : "");
+        String sql = "SELECT p.name AS product_name, COALESCE(SUM(td.quantity),0) AS total_qty, " +
+                     "COALESCE(SUM(td.subtotal),0) AS total_sales " +
+                     "FROM products p LEFT JOIN transaction_details td ON " + joinCondition +
+                     " GROUP BY p.id, p.name ORDER BY total_qty " + orderDirection + " LIMIT ?";
         try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
-            ps.setString(1, startDate);
-            ps.setString(2, endDate);
-            ps.setInt(3, limit);
+            int idx = 1;
+            if (hasDateFilter) {
+                ps.setString(idx++, startDate);
+                ps.setString(idx++, endDate);
+            }
+            ps.setInt(idx, limit);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new Object[]{

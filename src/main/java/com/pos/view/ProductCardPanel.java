@@ -47,12 +47,32 @@ public class ProductCardPanel extends JPanel {
         imgLabel.setOpaque(true);
         imgLabel.setBackground(new Color(245, 245, 250));
 
-        if (product.getImagePath() != null && !product.getImagePath().isEmpty()) {
+        if (product.getImageData() != null && product.getImageData().length > 0) {
+            // Sumber utama sekarang: data gambar (BLOB) yang tersimpan di database
+            try {
+                BufferedImage img = ImageIO.read(new java.io.ByteArrayInputStream(product.getImageData()));
+                if (img != null) {
+                    Image scaled = img.getScaledInstance(CARD_W, IMG_H, Image.SCALE_SMOOTH);
+                    imgLabel.setIcon(new ImageIcon(scaled));
+                } else {
+                    imgLabel.setText("📷");
+                    imgLabel.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 24));
+                }
+            } catch (Exception ex) {
+                imgLabel.setText("📷");
+                imgLabel.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 24));
+            }
+        } else if (product.getImagePath() != null && !product.getImagePath().isEmpty()) {
+            // Fallback: produk lama yang masih pakai path file (belum di-edit ulang
+            // sejak fitur BLOB ini ada) -- coba baca dari file seperti sebelumnya.
             try {
                 BufferedImage img = ImageIO.read(new File(product.getImagePath()));
                 if (img != null) {
                     Image scaled = img.getScaledInstance(CARD_W, IMG_H, Image.SCALE_SMOOTH);
                     imgLabel.setIcon(new ImageIcon(scaled));
+                } else {
+                    imgLabel.setText("📷");
+                    imgLabel.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 24));
                 }
             } catch (Exception ex) {
                 imgLabel.setText("📷");

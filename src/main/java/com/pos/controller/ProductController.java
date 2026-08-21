@@ -31,6 +31,11 @@ public class ProductController {
         return productDAO.getProductByCode(code);
     }
 
+    /** Dipakai saat scan barcode di Transaksi Penjualan. */
+    public Product getProductByBarcode(String barcode) {
+        return productDAO.getProductByBarcode(barcode);
+    }
+
     /**
      * @return null jika berhasil, atau pesan error jika validasi gagal.
      */
@@ -38,6 +43,9 @@ public class ProductController {
         if (p.getCode() == null || p.getCode().isBlank()) return "Kode produk tidak boleh kosong";
         if (p.getName() == null || p.getName().isBlank()) return "Nama produk tidak boleh kosong";
         if (productDAO.getProductByCode(p.getCode()) != null) return "Kode produk sudah digunakan";
+        if (p.getBarcode() != null && !p.getBarcode().isBlank() && productDAO.getProductByBarcode(p.getBarcode()) != null) {
+            return "Barcode ini sudah terdaftar untuk produk lain";
+        }
         if (p.getPrice() == null || p.getPrice().signum() < 0) return "Harga tidak valid";
         if (p.getStock() < 0) return "Stok tidak boleh negatif";
 
@@ -46,6 +54,10 @@ public class ProductController {
 
     public String updateProduct(Product p) {
         if (p.getName() == null || p.getName().isBlank()) return "Nama produk tidak boleh kosong";
+        if (p.getBarcode() != null && !p.getBarcode().isBlank()
+                && productDAO.getProductByBarcodeExcludingId(p.getBarcode(), p.getId()) != null) {
+            return "Barcode ini sudah terdaftar untuk produk lain";
+        }
         if (p.getPrice() == null || p.getPrice().signum() < 0) return "Harga tidak valid";
         if (p.getStock() < 0) return "Stok tidak boleh negatif";
 

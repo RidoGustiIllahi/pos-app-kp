@@ -59,6 +59,31 @@ public class TransactionView extends javax.swing.JPanel {
         }
     }
 
+    /** Border sederhana dengan sudut membulat, dipakai untuk kolom pencarian & Qty. */
+    private static class RoundedBorder extends javax.swing.border.AbstractBorder {
+        private final Color color;
+        private final int radius;
+
+        RoundedBorder(Color color, int radius) {
+            this.color = color;
+            this.radius = radius;
+        }
+
+        @Override
+        public void paintBorder(Component c, java.awt.Graphics g, int x, int y, int width, int height) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(color);
+            g2.drawRoundRect(x, y, width - 1, height - 1, radius, radius);
+            g2.dispose();
+        }
+
+        @Override
+        public java.awt.Insets getBorderInsets(Component c) {
+            return new java.awt.Insets(3, 8, 3, 8);
+        }
+    }
+
     private final ProductController productController = new ProductController();
     private final TransactionController transactionController = new TransactionController();
     private final List<TransactionDetail> cart = new ArrayList<>();
@@ -82,6 +107,7 @@ public class TransactionView extends javax.swing.JPanel {
         // ============================================================
         applyFlexibleLayoutFixes();
         setupSearchPlaceholder();
+        styleCartArea();
 
         productGrid.setLayout(new GridLayout(0, 3, 8, 8));
         productGrid.setBackground(Color.WHITE);
@@ -97,9 +123,10 @@ public class TransactionView extends javax.swing.JPanel {
         cartTable.setRowHeight(24);
         cartTable.getTableHeader().setReorderingAllowed(false);
 
-        // --- Split pane ---
-        splitPane.setDividerLocation(400);
-        splitPane.setResizeWeight(0.55);
+        // --- Split pane --- (dividerLocation dinaikkan & resizeWeight diperbesar
+        // supaya panel kanan/keranjang lebih ramping, tidak makan tempat berlebihan)
+        splitPane.setDividerLocation(600);
+        splitPane.setResizeWeight(0.7);
 
         // --- Search listener ---
         txtSearch.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
@@ -171,7 +198,7 @@ public class TransactionView extends javax.swing.JPanel {
                 .addContainerGap(14, 14))
         );
 
-        // --- 2) rightPanel: scrollCart melar, kotak Total/Bayar nempel bawah ---
+        // --- 2) rightPanel: TOTAL di paling atas, scrollCart melar, kotak Bayar nempel bawah ---
         javax.swing.GroupLayout rightPanelLayout = new javax.swing.GroupLayout(rightPanel);
         rightPanel.setLayout(rightPanelLayout);
         rightPanelLayout.setHorizontalGroup(
@@ -179,6 +206,7 @@ public class TransactionView extends javax.swing.JPanel {
             .addGroup(rightPanelLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(rightPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTotal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(scrollCart, javax.swing.GroupLayout.DEFAULT_SIZE, 0, Short.MAX_VALUE)
                     .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
@@ -187,13 +215,15 @@ public class TransactionView extends javax.swing.JPanel {
             rightPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(rightPanelLayout.createSequentialGroup()
                 .addContainerGap()
+                .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(scrollCart, javax.swing.GroupLayout.DEFAULT_SIZE, 256, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(14, 14))
         );
 
-        // --- 3) jPanel1 (kotak Total/Bayar/tombol): konten di-CENTER ---
+        // --- 3) jPanel1 (kotak Bayar/tombol -- TOTAL sudah dipindah ke atas, TIDAK lagi di sini): konten di-CENTER ---
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -201,38 +231,141 @@ public class TransactionView extends javax.swing.JPanel {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap(0, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                    .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtBayar, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtBayar, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblKembalian, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(btnPay, javax.swing.GroupLayout.PREFERRED_SIZE, 303, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblKembalian, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnPay, javax.swing.GroupLayout.PREFERRED_SIZE, 320, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(btnRemove, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnRemove, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(0, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTotal)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addContainerGap(16, 16)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
-                    .addComponent(txtBayar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtBayar, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblKembalian))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnPay)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 16, 16)
+                .addComponent(btnPay, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED, 14, 14)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnRemove)
-                    .addComponent(btnClear))
-                .addContainerGap(14, Short.MAX_VALUE))
+                    .addComponent(btnRemove, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(16, Short.MAX_VALUE))
         );
+    }
+
+    /**
+     * Mempercantik area keranjang & pembayaran: tabel keranjang (header gelap,
+     * padding rapi), kolom Bayar dengan sudut melengkung, dan tombol
+     * Bayar/Hapus Item/Kosongkan dengan sudut melengkung + ukuran lebih besar.
+     */
+    private void styleCartArea() {
+        // --- Kolom Bayar: sudut melengkung + padding lega ---
+        txtBayar.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        txtBayar.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                new RoundedBorder(new Color(0xBDC3C7), 10),
+                javax.swing.BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+
+        // --- Tombol Bayar/Hapus Item/Kosongkan: sudut melengkung ---
+        applyRoundedButton(btnPay, 14);
+        applyRoundedButton(btnRemove, 12);
+        applyRoundedButton(btnClear, 12);
+
+        // --- Tabel keranjang: header gelap, baris rapi dengan padding ---
+        cartTable.setRowHeight(26);
+        cartTable.setShowGrid(false);
+        cartTable.setIntercellSpacing(new Dimension(0, 0));
+        cartTable.setSelectionBackground(new Color(0xD6EAF8));
+        cartTable.setSelectionForeground(Color.BLACK);
+        cartTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cartTable.setFillsViewportHeight(true);
+
+        javax.swing.table.JTableHeader header = cartTable.getTableHeader();
+        header.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        header.setPreferredSize(new Dimension(header.getWidth(), 32));
+        header.setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                javax.swing.JLabel c = (javax.swing.JLabel) super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+                c.setBackground(new Color(0x26272B));
+                c.setForeground(Color.WHITE);
+                c.setHorizontalAlignment(column == 0 ? javax.swing.SwingConstants.LEFT : javax.swing.SwingConstants.CENTER);
+                c.setOpaque(true);
+                c.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 8, 4, 8));
+                return c;
+            }
+        });
+
+        javax.swing.table.DefaultTableCellRenderer stripedRenderer = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                if (!isSelected) {
+                    c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(0xF4F6F7));
+                }
+                setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 8));
+                setHorizontalAlignment(column == 0 ? javax.swing.SwingConstants.LEFT : javax.swing.SwingConstants.RIGHT);
+                return c;
+            }
+        };
+        for (int i = 0; i < cartTable.getColumnCount(); i++) {
+            cartTable.getColumnModel().getColumn(i).setCellRenderer(stripedRenderer);
+        }
+    }
+
+    /** Membuat tombol tampil dengan sudut membulat (tetap pakai warna latar aslinya). */
+    private void applyRoundedButton(javax.swing.JButton btn, int radius) {
+        Color bg = btn.getBackground();
+        btn.setContentAreaFilled(false);
+        btn.setOpaque(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setUI(new RoundedButtonUI(bg, radius));
+    }
+
+    /** ButtonUI kustom yang menggambar latar tombol sebagai persegi bersudut membulat. */
+    private static class RoundedButtonUI extends javax.swing.plaf.basic.BasicButtonUI {
+        private final Color bg;
+        private final int radius;
+
+        RoundedButtonUI(Color bg, int radius) {
+            this.bg = bg;
+            this.radius = radius;
+        }
+
+        @Override
+        public void paint(java.awt.Graphics g, javax.swing.JComponent c) {
+            javax.swing.AbstractButton b = (javax.swing.AbstractButton) c;
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            Color fill = b.getModel().isPressed() ? bg.darker()
+                    : (b.getModel().isRollover() ? brighten(bg) : bg);
+            g2.setColor(fill);
+            g2.fillRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, radius, radius);
+            g2.setColor(new Color(0xBDC3C7));
+            g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, radius, radius);
+            g2.dispose();
+            super.paint(g, c);
+        }
+
+        private Color brighten(Color c) {
+            int r = Math.min(255, c.getRed() + 15);
+            int g = Math.min(255, c.getGreen() + 15);
+            int b = Math.min(255, c.getBlue() + 15);
+            return new Color(r, g, b);
+        }
     }
 
     /**
@@ -247,6 +380,22 @@ public class TransactionView extends javax.swing.JPanel {
         final String placeholderText = "\uD83D\uDD0D  Cari produk...";
         final Color placeholderColor = Color.GRAY;
         final Color normalColor = txtSearch.getForeground();
+
+        // --- Ukuran kolom pencarian disamakan dengan kolom Qty (sebelumnya
+        // terlalu besar), dengan sudut melengkung supaya lebih modern ---
+        txtSearch.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        txtSearch.setPreferredSize(new Dimension(txtSearch.getPreferredSize().width, 34));
+        txtSearch.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                new RoundedBorder(new Color(0xBDC3C7), 12),
+                javax.swing.BorderFactory.createEmptyBorder(3, 10, 3, 10)));
+
+        // Samakan ukuran label "Qty :" dan kolom qty-nya biar sejajar & seimbang
+        jLabel2.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        txtQtyInput.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        txtQtyInput.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        txtQtyInput.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                new RoundedBorder(new Color(0xBDC3C7), 12),
+                javax.swing.BorderFactory.createEmptyBorder(3, 6, 3, 6)));
 
         // Tampilkan placeholder di awal (field masih kosong & belum fokus)
         searchShowingPlaceholder = true;
@@ -297,10 +446,10 @@ public class TransactionView extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         txtQtyInput = new javax.swing.JTextField();
         rightPanel = new javax.swing.JPanel();
+        lblTotal = new javax.swing.JLabel();
         scrollCart = new javax.swing.JScrollPane();
         cartTable = new javax.swing.JTable();
         jPanel1 = new javax.swing.JPanel();
-        lblTotal = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         txtBayar = new javax.swing.JTextField();
         lblKembalian = new javax.swing.JLabel();
@@ -312,24 +461,27 @@ public class TransactionView extends javax.swing.JPanel {
 
         lblTitle.setBackground(new java.awt.Color(153, 255, 255));
         lblTitle.setFont(new java.awt.Font("Serif", 1, 18)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(153, 255, 255));
+        lblTitle.setForeground(new java.awt.Color(0, 255, 102));
         lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblTitle.setText("Transaksi Penjualan");
 
         splitPane.setDividerLocation(480);
 
-        leftPanel.setBackground(new java.awt.Color(153, 255, 255));
+        leftPanel.setBackground(new java.awt.Color(0, 255, 102));
 
         txtSearch.addActionListener(this::txtSearchActionPerformed);
 
+        btnAll.setIcon(new javax.swing.ImageIcon("C:\\Users\\Pongo\\Downloads\\icon\\icons8-select-all-20.png")); // NOI18N
         btnAll.setText("Semua");
         btnAll.addActionListener(this::btnAllActionPerformed);
         categoryPanel.add(btnAll);
 
+        btnFood.setIcon(new javax.swing.ImageIcon("C:\\Users\\Pongo\\Downloads\\icon\\icons8-food-bar-20.png")); // NOI18N
         btnFood.setText("Makanan");
         btnFood.addActionListener(this::btnFoodActionPerformed);
         categoryPanel.add(btnFood);
 
+        btnDrink.setIcon(new javax.swing.ImageIcon("C:\\Users\\Pongo\\Downloads\\icon\\icons8-drink-20 (1).png")); // NOI18N
         btnDrink.setText("Minuman");
         btnDrink.setToolTipText("");
         btnDrink.addActionListener(this::btnDrinkActionPerformed);
@@ -381,7 +533,13 @@ public class TransactionView extends javax.swing.JPanel {
 
         splitPane.setLeftComponent(leftPanel);
 
-        rightPanel.setBackground(new java.awt.Color(153, 255, 255));
+        rightPanel.setBackground(new java.awt.Color(0, 255, 102));
+        rightPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblTotal.setFont(new java.awt.Font("Serif", 1, 24)); // NOI18N
+        lblTotal.setForeground(new java.awt.Color(255, 0, 0));
+        lblTotal.setText("TOTAL: Rp 0 (0 item)");
+        rightPanel.add(lblTotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, 370, -1));
 
         cartTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -396,96 +554,38 @@ public class TransactionView extends javax.swing.JPanel {
         ));
         scrollCart.setViewportView(cartTable);
 
-        jPanel1.setBackground(new java.awt.Color(204, 255, 255));
+        rightPanel.add(scrollCart, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 73, 372, 188));
 
-        lblTotal.setFont(new java.awt.Font("Serif", 1, 14)); // NOI18N
-        lblTotal.setText("TOTAL: Rp 0 (0 item)");
+        jPanel1.setBackground(new java.awt.Color(102, 255, 153));
+        jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Serif", 1, 13)); // NOI18N
         jLabel1.setText("Bayar :");
+        jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, 46, -1));
 
         txtBayar.addActionListener(this::txtBayarActionPerformed);
+        jPanel1.add(txtBayar, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 20, 124, -1));
 
         lblKembalian.setFont(new java.awt.Font("Serif", 1, 13)); // NOI18N
         lblKembalian.setText("Kembalian: Rp 0");
+        jPanel1.add(lblKembalian, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 20, 156, -1));
 
         btnPay.setFont(new java.awt.Font("Serif", 1, 14)); // NOI18N
         btnPay.setText("Bayar");
         btnPay.addActionListener(this::btnPayActionPerformed);
+        jPanel1.add(btnPay, new org.netbeans.lib.awtextra.AbsoluteConstraints(37, 59, 303, -1));
 
         btnRemove.setFont(new java.awt.Font("Serif", 1, 14)); // NOI18N
         btnRemove.setText("Hapus Item");
         btnRemove.addActionListener(this::btnRemoveActionPerformed);
+        jPanel1.add(btnRemove, new org.netbeans.lib.awtextra.AbsoluteConstraints(37, 97, 147, -1));
 
         btnClear.setFont(new java.awt.Font("Serif", 1, 14)); // NOI18N
         btnClear.setText("Kosongkan");
         btnClear.addActionListener(this::btnClearActionPerformed);
+        jPanel1.add(btnClear, new org.netbeans.lib.awtextra.AbsoluteConstraints(196, 97, 147, -1));
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(15, 15, 15)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtBayar, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(lblKembalian, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(37, 37, 37)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnPay, javax.swing.GroupLayout.PREFERRED_SIZE, 303, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(btnRemove, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addContainerGap(19, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTotal)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
-                    .addComponent(txtBayar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblKembalian))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnPay)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnRemove)
-                    .addComponent(btnClear))
-                .addContainerGap(14, Short.MAX_VALUE))
-        );
-
-        javax.swing.GroupLayout rightPanelLayout = new javax.swing.GroupLayout(rightPanel);
-        rightPanel.setLayout(rightPanelLayout);
-        rightPanelLayout.setHorizontalGroup(
-            rightPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(rightPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(rightPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(scrollCart, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
-        );
-        rightPanelLayout.setVerticalGroup(
-            rightPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(rightPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(scrollCart, javax.swing.GroupLayout.PREFERRED_SIZE, 256, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
+        rightPanel.add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 273, 372, -1));
 
         splitPane.setRightComponent(rightPanel);
 
@@ -597,7 +697,7 @@ public class TransactionView extends javax.swing.JPanel {
                     .addGap(6)
                     .addComponent(jLabel2)
                     .addGap(4)
-                    .addComponent(txtQtyInput, 50, 55, 55))
+                    .addComponent(txtQtyInput, 55, 65, 65))
                 // Baris 2: category pills
                 .addComponent(categoryPanel, javax.swing.GroupLayout.DEFAULT_SIZE,
                               javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -610,7 +710,7 @@ public class TransactionView extends javax.swing.JPanel {
     lpLayout.setVerticalGroup(
         lpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
         .addGroup(lpLayout.createSequentialGroup()
-            .addGap(8)
+            .addGap(10)
             // Baris 1 — sejajarkan txtSearch, jLabel2, txtQtyInput secara vertikal (BASELINE)
             .addGroup(lpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE,
@@ -618,7 +718,7 @@ public class TransactionView extends javax.swing.JPanel {
                 .addComponent(jLabel2)
                 .addComponent(txtQtyInput, javax.swing.GroupLayout.PREFERRED_SIZE,
                               javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-            .addGap(6)
+            .addGap(8)
             // Baris 2 — category pills
             .addComponent(categoryPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 35,
                           javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -765,10 +865,29 @@ public class TransactionView extends javax.swing.JPanel {
         qty = 1;
     }
 
-    // Cari exact match kode produk dulu (lebih cepat untuk kasir)
+    // Dukungan format "10*<kode/barcode>" -- ketik angka qty, tanda bintang (*),
+    // lalu scan/ketik kode atau barcode produknya. Kalau formatnya cocok,
+    // qty dari sini MENIMPA qty dari kolom "Qty" di sebelah kolom pencarian.
+    // Cocok juga dipakai lewat scanner: scan barcode yang sudah di-print
+    // dengan awalan "10*" (banyak scanner bisa dikonfigurasi begini),
+    // atau kasir ketik manual "10*" lalu scan barcode-nya.
+    java.util.regex.Matcher qtyMatcher = java.util.regex.Pattern.compile("^(\\d+)\\*(.+)$").matcher(keyword);
+    if (qtyMatcher.matches()) {
+        int parsedQty = Integer.parseInt(qtyMatcher.group(1));
+        if (parsedQty > 0) {
+            qty = parsedQty;
+        }
+        keyword = qtyMatcher.group(2).trim();
+    }
+
+    // Cari exact match dulu lewat KODE PRODUK atau BARCODE (lebih cepat untuk kasir,
+    // dan ini juga jalur yang dipakai saat scan barcode -- scanner USB/Bluetooth
+    // bekerja seperti keyboard: dia "mengetik" digit barcode ke txtSearch lalu
+    // otomatis menekan Enter, yang memicu method ini).
     Product found = null;
     for (Product p : allProducts) {
-        if (p.getCode().equalsIgnoreCase(keyword)) {
+        if (p.getCode().equalsIgnoreCase(keyword)
+                || (p.getBarcode() != null && p.getBarcode().equalsIgnoreCase(keyword))) {
             found = p;
             break;
         }

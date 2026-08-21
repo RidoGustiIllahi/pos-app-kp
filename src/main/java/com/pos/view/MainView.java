@@ -30,6 +30,7 @@ public class MainView extends JFrame {
         if (user.isAdmin()) {
             contentPanel.add(new ProductView(), "produk");
             contentPanel.add(new UserManagementView(), "user");
+            contentPanel.add(new SettingsView(), "pengaturan");
         }
 
         SidebarPanel sidebarPanel = new SidebarPanel();
@@ -37,6 +38,7 @@ public class MainView extends JFrame {
         () -> cardLayout.show(contentPanel, "transaksi"),
         () -> cardLayout.show(contentPanel, "produk"),
         () -> cardLayout.show(contentPanel, "user"),
+        () -> cardLayout.show(contentPanel, "pengaturan"),
         () -> cardLayout.show(contentPanel, "laporan"),
         this::doLogout
 );

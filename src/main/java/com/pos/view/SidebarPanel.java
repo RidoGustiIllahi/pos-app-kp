@@ -4,16 +4,31 @@
  */
 package com.pos.view;
 import com.pos.model.User;
+import javax.swing.ImageIcon;
+import java.awt.Image;
 /**
  *
  * @author Pongo
  */
 public class SidebarPanel extends javax.swing.JPanel {
     public void configure(User user, Runnable onTransaksi, Runnable onProduk,
-                       Runnable onUser, Runnable onLaporan, Runnable onLogout) {
+                       Runnable onUser, Runnable onSettings, Runnable onLaporan, Runnable onLogout) {
 
     lblUserName.setText(user.getFullName());
     lblUserRole.setText("(" + user.getRole().toUpperCase() + ")");
+
+    // ============================================================
+    // FOTO/ICON PROFIL SESUAI ROLE — INI BAGIAN YANG TIDAK BISA
+    // dibuat lewat Design tab/GUI Builder, karena butuh logic
+    // percabangan (if/else) berdasarkan data yang baru diketahui
+    // saat runtime (siapa yang login). GUI Builder cuma bisa
+    // pasang SATU gambar tetap, tidak bisa "gambar A kalau admin,
+    // gambar B kalau bukan admin" -- itu harus ditulis manual di sini.
+    // ============================================================
+    String iconPath = user.isAdmin() ? "/Image/admin-avatar.png" : "/Image/kasir-avatar.png";
+    ImageIcon rawIcon = new ImageIcon(getClass().getResource(iconPath));
+    Image scaledImage = rawIcon.getImage().getScaledInstance(70, 70, Image.SCALE_SMOOTH);
+    lblUserPhoto.setIcon(new ImageIcon(scaledImage));
 
     btnTransaksi.addActionListener(e -> onTransaksi.run());
     btnLaporan.addActionListener(e -> onLaporan.run());
@@ -22,9 +37,11 @@ public class SidebarPanel extends javax.swing.JPanel {
     if (user.isAdmin()) {
         btnProduk.addActionListener(e -> onProduk.run());
         btnUser.addActionListener(e -> onUser.run());
+        btnSettings.addActionListener(e -> onSettings.run());
     } else {
         btnProduk.setVisible(false);
         btnUser.setVisible(false);
+        btnSettings.setVisible(false); // Pengaturan Toko cuma untuk admin
     }
 }
 
@@ -49,19 +66,27 @@ public class SidebarPanel extends javax.swing.JPanel {
         btnTransaksi = new javax.swing.JButton();
         btnProduk = new javax.swing.JButton();
         btnUser = new javax.swing.JButton();
+        btnSettings = new javax.swing.JButton();
         btnLaporan = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
+        lblUserPhoto = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(45, 52, 71));
 
-        lblUserName.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        lblUserName.setForeground(new java.awt.Color(255, 255, 255));
-        lblUserName.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblUserName.setText("jLabel1");
+        lblUserPhoto.setForeground(new java.awt.Color(255, 255, 255));
+        lblUserPhoto.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblUserPhoto.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/admin-avatar.png"))); // NOI18N
+        lblUserPhoto.setPreferredSize(new java.awt.Dimension(70, 70));
 
+        lblUserName.setFont(new java.awt.Font("Serif", 1, 14)); // NOI18N
+        lblUserName.setForeground(new java.awt.Color(0, 255, 102));
+        lblUserName.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblUserName.setText("Username");
+
+        lblUserRole.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
         lblUserRole.setForeground(new java.awt.Color(255, 255, 255));
         lblUserRole.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblUserRole.setText("jLabel2");
+        lblUserRole.setText("Role");
 
         btnTransaksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/icons8-edit-property-20.png"))); // NOI18N
         btnTransaksi.setText("Transaksi Penjualan");
@@ -73,6 +98,9 @@ public class SidebarPanel extends javax.swing.JPanel {
         btnUser.setText("Manajemen User");
         btnUser.addActionListener(this::btnUserActionPerformed);
 
+        btnSettings.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/icons8-settings-20.png"))); // NOI18N
+        btnSettings.setText("Pengaturan Toko");
+
         btnLaporan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Image/laporan penjuallan.png"))); // NOI18N
         btnLaporan.setText("Laporan Penjualan");
 
@@ -81,51 +109,51 @@ public class SidebarPanel extends javax.swing.JPanel {
         btnLogout.setToolTipText("");
         btnLogout.addActionListener(this::btnLogoutActionPerformed);
 
+        // ============================================================
+        // GroupLayout (BUKAN AbsoluteLayout) -- supaya:
+        // 1) Tombol Logout selalu nempel di BAWAH, berapa pun tinggi window
+        //    (lewat "celah elastis" Short.MAX_VALUE sebelum btnLogout)
+        // 2) Kalau btnProduk/btnUser disembunyikan (role kasir), celahnya
+        //    otomatis menutup rapat -- tidak perlu diatur manual.
+        // ============================================================
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(82, 82, 82)
-                        .addComponent(lblUserRole))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(28, 28, 28)
-                        .addComponent(btnTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(28, 28, 28)
-                        .addComponent(btnProduk, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(28, 28, 28)
-                        .addComponent(btnUser, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(28, 28, 28)
-                        .addComponent(btnLaporan, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(28, 28, 28)
-                        .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(59, 59, 59)
-                        .addComponent(lblUserName)))
-                .addContainerGap(19, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblUserPhoto, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblUserName, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lblUserRole, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnProduk, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnUser, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSettings, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLaporan, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(15, 15, 15)
+                .addGap(20, 20, 20)
+                .addComponent(lblUserPhoto, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
                 .addComponent(lblUserName)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblUserRole)
                 .addGap(33, 33, 33)
                 .addComponent(btnTransaksi)
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnProduk)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnUser)
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnSettings)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnLaporan)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 97, Short.MAX_VALUE)
+                // Celah elastis: mendorong btnLogout selalu ke paling bawah
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(btnLogout)
                 .addGap(25, 25, 25))
         );
@@ -144,9 +172,11 @@ public class SidebarPanel extends javax.swing.JPanel {
     private javax.swing.JButton btnLaporan;
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnProduk;
+    private javax.swing.JButton btnSettings;
     private javax.swing.JButton btnTransaksi;
     private javax.swing.JButton btnUser;
     private javax.swing.JLabel lblUserName;
+    private javax.swing.JLabel lblUserPhoto;
     private javax.swing.JLabel lblUserRole;
     // End of variables declaration//GEN-END:variables
 }

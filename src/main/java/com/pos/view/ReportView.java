@@ -5,41 +5,89 @@
 package com.pos.view;
 import com.pos.controller.ReportController;
 import com.pos.model.Transaction;
+import com.github.lgooddatepicker.components.DatePicker;
+import com.github.lgooddatepicker.components.DatePickerSettings;
 import javax.swing.table.DefaultTableModel;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import com.pos.util.CurrencyFormatter;
 
 /**
+ * Laporan Penjualan — menampilkan seluruh riwayat transaksi saat tab dibuka,
+ * lalu bisa difilter berdasarkan tanggal, bulan, tahun, atau rentang tanggal
+ * (kalender standar via LGoodDatePicker). Bisa export ke PDF & Excel, serta
+ * melihat produk paling laris maupun paling kurang laku.
  *
  * @author Pongo
  */
 public class ReportView extends javax.swing.JPanel {
     private final ReportController controller = new ReportController();
     private DefaultTableModel tableModel;
-    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+    private static final DateTimeFormatter DISPLAY_DATE = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+    private static final String[] MONTH_NAMES = {
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    };
+    private static final String MODE_ALL = "Semua Transaksi";
+    private static final String MODE_DATE = "Per Tanggal";
+    private static final String MODE_MONTH = "Per Bulan";
+    private static final String MODE_YEAR = "Per Tahun";
+    private static final String MODE_RANGE = "Rentang Tanggal";
+
+    // Data yang sedang tampil (dipakai juga untuk export PDF/Excel)
+    private List<Transaction> currentTransactions = new java.util.ArrayList<>();
+    private String currentPeriodLabel = MODE_ALL;
+
+    // Komponen filter (dibuat manual, bukan lewat initComponents())
+    private javax.swing.JComboBox<String> comboFilterMode;
+    private javax.swing.JPanel cardPanel;
+    private DatePicker datePickerSingle;
+    private javax.swing.JComboBox<String> comboMonth;
+    private javax.swing.JSpinner spinnerYearForMonth;
+    private javax.swing.JSpinner spinnerYearOnly;
+    private DatePicker datePickerRangeStart;
+    private DatePicker datePickerRangeEnd;
+    private javax.swing.JButton btnExportPdf;
+    private javax.swing.JButton btnExportExcel;
+    private javax.swing.JButton btnWorstSeller;
+
     /**
      * Creates new form ReportView
      */
     public ReportView() {
-    initComponents();
+        initComponents();
 
-    tableModel = new DefaultTableModel(
-            new String[]{"Kode Transaksi", "Kasir", "Total", "Bayar", "Kembalian", "Tanggal"}, 0) {
-        public boolean isCellEditable(int row, int col) {
-            return false;
-        }
-    };
-    tblReport.setModel(tableModel);
+        tableModel = new DefaultTableModel(
+                new String[]{"Kode Transaksi", "Kasir", "Total", "Bayar", "Kembalian", "Tanggal"}, 0) {
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+        tblReport.setModel(tableModel);
 
-    LocalDate today = LocalDate.now();
-    txtStartDate.setText(today.toString());
-    txtEndDate.setText(today.toString());
+        // ============================================================
+        // CATATAN: buildModernReportUI() SENGAJA dipanggil di luar
+        // initComponents(), supaya seluruh filter kalender, tombol export,
+        // dan styling tabel tidak hilang kalau tab Design tidak sengaja
+        // dibuka lagi di NetBeans.
+        // ============================================================
+        buildModernReportUI();
 
-    loadReport();
-}
+        // Saat tab ini pertama dibuka: tampilkan SEMUA riwayat transaksi
+        loadAllTransactions();
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -94,64 +142,20 @@ public class ReportView extends javax.swing.JPanel {
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap(378, Short.MAX_VALUE)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(txtStartDate, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jLabel2)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtEndDate, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnShow, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                        .addGap(26, 26, 26)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(6, 687, Short.MAX_VALUE)
-                                .addComponent(btnBestSeller)
-                                .addGap(36, 36, 36))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 262, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(50, 50, 50)))))
-                .addGap(43, 43, 43))
+            .addGap(0, 1200, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTotal)
-                    .addComponent(lblTitle))
-                .addGap(36, 36, 36)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnBestSeller)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel1)
-                            .addComponent(txtStartDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel2)
-                            .addComponent(txtEndDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnShow))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 287, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(34, 34, 34)))
-                .addContainerGap(19, Short.MAX_VALUE))
+            .addGap(0, 700, Short.MAX_VALUE)
         );
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnShowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowActionPerformed
-    loadReport();        // TODO add your handling code here:
+        loadReport();
     }//GEN-LAST:event_btnShowActionPerformed
 
     private void btnBestSellerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBestSellerActionPerformed
-    showBestSellers();        // TODO add your handling code here:
+        showProductRanking(true);
     }//GEN-LAST:event_btnBestSellerActionPerformed
 
 
@@ -168,71 +172,369 @@ public class ReportView extends javax.swing.JPanel {
     private javax.swing.JTextField txtStartDate;
     // End of variables declaration//GEN-END:variables
 
-private void loadReport() {
-    String start = txtStartDate.getText().trim();
-    String end = txtEndDate.getText().trim();
+    /**
+     * Membangun ulang seluruh tampilan Laporan Penjualan: dropdown mode
+     * filter (Semua/Tanggal/Bulan/Tahun/Rentang) dengan kalender standar
+     * (LGoodDatePicker), tombol export PDF & Excel, tombol produk kurang
+     * laku, serta mempercantik warna tabel & tombol.
+     */
+    private void buildModernReportUI() {
+        lblTitle.setForeground(new Color(0x2C3E50));
+        lblTotal.setForeground(new Color(0x1E7E34));
 
-    if (!isValidDate(start) || !isValidDate(end)) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Format tanggal harus yyyy-mm-dd", "Validasi", javax.swing.JOptionPane.WARNING_MESSAGE);
-        return;
-    }
-
-    tableModel.setRowCount(0);
-    List<Transaction> transactions = controller.getTransactions(start, end);
-    for (Transaction t : transactions) {
-        tableModel.addRow(new Object[]{
-                t.getTransactionCode(),
-                t.getUsername(),
-                CurrencyFormatter.format(t.getTotal()),
-                CurrencyFormatter.format(t.getPayment()),
-                CurrencyFormatter.format(t.getChangeAmount()),
-                t.getTransactionDate() != null ? t.getTransactionDate().format(DATE_FORMAT) : ""
+        // --- Dropdown pemilih mode filter ---
+        comboFilterMode = new javax.swing.JComboBox<>(new String[]{MODE_ALL, MODE_DATE, MODE_MONTH, MODE_YEAR, MODE_RANGE});
+        comboFilterMode.addActionListener(e -> {
+            CardLayout cl = (CardLayout) cardPanel.getLayout();
+            cl.show(cardPanel, (String) comboFilterMode.getSelectedItem());
         });
-    }
 
-    BigDecimal total = controller.getTotalSales(transactions);
-    lblTotal.setText("Total Penjualan: " + CurrencyFormatter.format(total));
-}
+        // --- Setting kalender berbahasa Indonesia ---
+        DatePickerSettings singleSettings = new DatePickerSettings(new Locale("id", "ID"));
+        singleSettings.setFormatForDatesCommonEra("dd-MM-yyyy");
+        datePickerSingle = new DatePicker(singleSettings);
+        datePickerSingle.setDate(LocalDate.now());
+        widenDatePicker(datePickerSingle);
 
-private void showBestSellers() {
-    String start = txtStartDate.getText().trim();
-    String end = txtEndDate.getText().trim();
+        DatePickerSettings rangeStartSettings = new DatePickerSettings(new Locale("id", "ID"));
+        rangeStartSettings.setFormatForDatesCommonEra("dd-MM-yyyy");
+        datePickerRangeStart = new DatePicker(rangeStartSettings);
+        datePickerRangeStart.setDate(LocalDate.now());
+        widenDatePicker(datePickerRangeStart);
 
-    if (!isValidDate(start) || !isValidDate(end)) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Format tanggal harus yyyy-mm-dd", "Validasi", javax.swing.JOptionPane.WARNING_MESSAGE);
-        return;
-    }
+        DatePickerSettings rangeEndSettings = new DatePickerSettings(new Locale("id", "ID"));
+        rangeEndSettings.setFormatForDatesCommonEra("dd-MM-yyyy");
+        datePickerRangeEnd = new DatePicker(rangeEndSettings);
+        datePickerRangeEnd.setDate(LocalDate.now());
+        widenDatePicker(datePickerRangeEnd);
 
-    List<Object[]> bestSellers = controller.getBestSellingProducts(start, end);
-    if (bestSellers.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Tidak ada data penjualan pada rentang tanggal ini");
-        return;
-    }
+        comboMonth = new javax.swing.JComboBox<>(MONTH_NAMES);
+        comboMonth.setSelectedIndex(LocalDate.now().getMonthValue() - 1);
+        comboMonth.setPreferredSize(new Dimension(130, 30));
 
-    DefaultTableModel bsModel = new DefaultTableModel(
-            new String[]{"Nama Produk", "Jumlah Terjual", "Total Penjualan"}, 0) {
-        public boolean isCellEditable(int row, int col) {
-            return false;
+        int thisYear = LocalDate.now().getYear();
+        spinnerYearForMonth = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(thisYear, 2000, 2100, 1));
+        spinnerYearOnly = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(thisYear, 2000, 2100, 1));
+        // Supaya spinner tahun tidak pakai pemisah ribuan (mis. "2,026")
+        spinnerYearForMonth.setEditor(new javax.swing.JSpinner.NumberEditor(spinnerYearForMonth, "#"));
+        spinnerYearOnly.setEditor(new javax.swing.JSpinner.NumberEditor(spinnerYearOnly, "#"));
+        spinnerYearForMonth.setPreferredSize(new Dimension(80, 30));
+        spinnerYearOnly.setPreferredSize(new Dimension(80, 30));
+
+        // --- Panel ber-CardLayout: hanya panel sesuai mode yang terlihat ---
+        cardPanel = new javax.swing.JPanel(new CardLayout());
+        cardPanel.add(new javax.swing.JPanel(), MODE_ALL); // kosong, tidak butuh input tambahan
+
+        javax.swing.JPanel datePanel = new javax.swing.JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        datePanel.add(new javax.swing.JLabel("Tanggal:"));
+        datePanel.add(datePickerSingle);
+        cardPanel.add(datePanel, MODE_DATE);
+
+        javax.swing.JPanel monthPanel = new javax.swing.JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        monthPanel.add(new javax.swing.JLabel("Bulan:"));
+        monthPanel.add(comboMonth);
+        monthPanel.add(new javax.swing.JLabel("Tahun:"));
+        monthPanel.add(spinnerYearForMonth);
+        cardPanel.add(monthPanel, MODE_MONTH);
+
+        javax.swing.JPanel yearPanel = new javax.swing.JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        yearPanel.add(new javax.swing.JLabel("Tahun:"));
+        yearPanel.add(spinnerYearOnly);
+        cardPanel.add(yearPanel, MODE_YEAR);
+
+        javax.swing.JPanel rangePanel = new javax.swing.JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        rangePanel.add(new javax.swing.JLabel("Dari:"));
+        rangePanel.add(datePickerRangeStart);
+        rangePanel.add(new javax.swing.JLabel("Sampai:"));
+        rangePanel.add(datePickerRangeEnd);
+        cardPanel.add(rangePanel, MODE_RANGE);
+
+        ((CardLayout) cardPanel.getLayout()).show(cardPanel, MODE_ALL);
+
+        // --- Tombol-tombol ---
+        btnExportPdf = new javax.swing.JButton("Cetak PDF");
+        btnExportExcel = new javax.swing.JButton("Export Excel");
+        btnWorstSeller = new javax.swing.JButton("Produk Kurang Laku");
+
+        styleActionButton(btnShow, new Color(0x2C3E50));
+        styleActionButton(btnExportPdf, new Color(0xC0392B));
+        styleActionButton(btnExportExcel, new Color(0x1E7E34));
+        styleActionButton(btnBestSeller, new Color(0x2980B9));
+        styleActionButton(btnWorstSeller, new Color(0xE67E22));
+
+        btnExportPdf.addActionListener(e -> com.pos.util.ReportExporter.exportToPdf(
+                currentTransactions, currentPeriodLabel, controller.getTotalSales(currentTransactions),
+                (javax.swing.JFrame) javax.swing.SwingUtilities.getWindowAncestor(this)));
+        btnExportExcel.addActionListener(e -> com.pos.util.ReportExporter.exportToExcel(
+                currentTransactions, currentPeriodLabel, controller.getTotalSales(currentTransactions),
+                (javax.swing.JFrame) javax.swing.SwingUtilities.getWindowAncestor(this)));
+        btnWorstSeller.addActionListener(e -> showProductRanking(false));
+
+        // --- Susun baris filter (dropdown mode + input tanggal/bulan/tahun) ---
+        javax.swing.JPanel filterRow = new javax.swing.JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        javax.swing.JLabel lblFilter = new javax.swing.JLabel("Filter:");
+        lblFilter.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        filterRow.add(lblFilter);
+        filterRow.add(comboFilterMode);
+        filterRow.add(cardPanel);
+
+        // --- Baris tombol aksi (Tampilkan, Cetak PDF, Export Excel) -- dipisah
+        // dari baris filter & digeser dengan jarak lebih lega supaya tidak
+        // berdesakan dengan input tanggal/bulan/tahun di atasnya ---
+        javax.swing.JPanel actionRow = new javax.swing.JPanel(new FlowLayout(FlowLayout.LEFT, 14, 6));
+        actionRow.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
+        actionRow.add(btnShow);
+        actionRow.add(btnExportPdf);
+        actionRow.add(btnExportExcel);
+
+        // --- Baris judul (title + total) ---
+        javax.swing.JPanel titleRow = new javax.swing.JPanel(new BorderLayout());
+        titleRow.add(lblTitle, BorderLayout.WEST);
+        titleRow.add(lblTotal, BorderLayout.EAST);
+        titleRow.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 8, 4));
+
+        // --- Baris bawah (produk terlaris / kurang laku) ---
+        javax.swing.JPanel bottomRow = new javax.swing.JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 8));
+        bottomRow.add(btnBestSeller);
+        bottomRow.add(btnWorstSeller);
+
+        javax.swing.JPanel northPanel = new javax.swing.JPanel();
+        northPanel.setLayout(new javax.swing.BoxLayout(northPanel, javax.swing.BoxLayout.Y_AXIS));
+        northPanel.add(titleRow);
+        northPanel.add(filterRow);
+        northPanel.add(actionRow);
+
+        // --- Rebuild seluruh layout panel ini pakai BorderLayout (lebih fleksibel) ---
+        this.setLayout(new BorderLayout());
+        this.add(northPanel, BorderLayout.NORTH);
+        this.add(jScrollPane1, BorderLayout.CENTER);
+        this.add(bottomRow, BorderLayout.SOUTH);
+        this.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 20, 14, 20));
+
+        // --- Styling tabel: header gelap, baris selang-seling ---
+        tblReport.setRowHeight(26);
+        tblReport.setShowGrid(false);
+        tblReport.setIntercellSpacing(new Dimension(0, 0));
+        tblReport.setSelectionBackground(new Color(0xD6EAF8));
+        tblReport.setSelectionForeground(Color.BLACK);
+        tblReport.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tblReport.setFillsViewportHeight(true);
+
+        javax.swing.table.JTableHeader header = tblReport.getTableHeader();
+        header.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        header.setPreferredSize(new Dimension(header.getWidth(), 34));
+        header.setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                javax.swing.JLabel c = (javax.swing.JLabel) super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+                c.setBackground(new Color(0x26272B));
+                c.setForeground(Color.WHITE);
+                c.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                c.setOpaque(true);
+                c.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
+                return c;
+            }
+        });
+
+        javax.swing.table.DefaultTableCellRenderer stripedRenderer = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                if (!isSelected) {
+                    c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(0xF4F6F7));
+                }
+                // Padding kiri-kanan supaya teks antar kolom tidak berdempetan/nempel ke tepi
+                setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                // Kode Transaksi & Kasir -> kiri (teks); Total/Bayar/Kembalian -> kanan (nilai uang); Tanggal -> tengah
+                if (column == 2 || column == 3 || column == 4) {
+                    setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+                } else if (column == 5) {
+                    setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                } else {
+                    setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+                }
+                return c;
+            }
+        };
+        for (int i = 0; i < tblReport.getColumnCount(); i++) {
+            tblReport.getColumnModel().getColumn(i).setCellRenderer(stripedRenderer);
         }
-    };
-    for (Object[] row : bestSellers) {
-        Object[] formattedRow = row.clone();
-        formattedRow[2] = CurrencyFormatter.format((BigDecimal) row[2]);
-        bsModel.addRow(formattedRow);
+        if (tblReport.getColumnCount() >= 6) {
+            tblReport.getColumnModel().getColumn(0).setPreferredWidth(170); // Kode Transaksi
+            tblReport.getColumnModel().getColumn(1).setPreferredWidth(140); // Kasir
+            tblReport.getColumnModel().getColumn(2).setPreferredWidth(120); // Total
+            tblReport.getColumnModel().getColumn(3).setPreferredWidth(120); // Bayar
+            tblReport.getColumnModel().getColumn(4).setPreferredWidth(120); // Kembalian
+            tblReport.getColumnModel().getColumn(5).setPreferredWidth(160); // Tanggal
+        }
     }
-    javax.swing.JTable bsTable = new javax.swing.JTable(bsModel);
-    javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(bsTable);
-    scrollPane.setPreferredSize(new java.awt.Dimension(450, 250));
 
-    javax.swing.JOptionPane.showMessageDialog(this, scrollPane, "Produk Terlaris", javax.swing.JOptionPane.PLAIN_MESSAGE);
-}
-
-private boolean isValidDate(String value) {
-    try {
-        LocalDate.parse(value);
-        return true;
-    } catch (Exception e) {
-        return false;
+    /**
+     * Memperlebar kotak teks tanggal di dalam komponen DatePicker (LGoodDatePicker),
+     * supaya tanggal lengkap (mis. "23-07-2026") tampil utuh, tidak terpotong
+     * seperti sebelumnya (default-nya cukup sempit dan memotong beberapa karakter).
+     */
+    private void widenDatePicker(DatePicker picker) {
+        javax.swing.JTextField textField = picker.getComponentDateTextField();
+        textField.setPreferredSize(new Dimension(115, 30));
+        textField.setFont(new Font("Segoe UI", Font.PLAIN, 13));
     }
-}    
+
+    private void styleActionButton(javax.swing.JButton btn, Color bg) {
+        // setUI(BasicButtonUI) memaksa tombol digambar "flat" oleh Swing,
+        // bukan tema native Windows, supaya warna custom benar-benar terlihat.
+        btn.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        btn.setBackground(bg);
+        btn.setForeground(Color.WHITE);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setContentAreaFilled(true);
+        btn.setOpaque(true);
+        btn.setBorderPainted(false);
+        btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    }
+
+    /** Dipanggil sekali di awal (constructor): tampilkan SEMUA riwayat transaksi. */
+    private void loadAllTransactions() {
+        currentTransactions = controller.getAllTransactions();
+        currentPeriodLabel = MODE_ALL;
+        populateTable(currentTransactions);
+    }
+
+    /** Dipanggil saat tombol "Tampilkan" diklik: query sesuai mode filter yang dipilih. */
+    private void loadReport() {
+        String mode = (String) comboFilterMode.getSelectedItem();
+
+        switch (mode) {
+            case MODE_DATE: {
+                LocalDate date = datePickerSingle.getDate();
+                if (date == null) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Pilih tanggal terlebih dahulu", "Validasi", javax.swing.JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                currentTransactions = controller.getTransactions(date.toString(), date.toString());
+                currentPeriodLabel = date.format(DISPLAY_DATE);
+                break;
+            }
+            case MODE_MONTH: {
+                int month = comboMonth.getSelectedIndex() + 1;
+                int year = (Integer) spinnerYearForMonth.getValue();
+                currentTransactions = controller.getTransactionsByMonth(year, month);
+                currentPeriodLabel = MONTH_NAMES[month - 1] + " " + year;
+                break;
+            }
+            case MODE_YEAR: {
+                int year = (Integer) spinnerYearOnly.getValue();
+                currentTransactions = controller.getTransactionsByYear(year);
+                currentPeriodLabel = "Tahun " + year;
+                break;
+            }
+            case MODE_RANGE: {
+                LocalDate start = datePickerRangeStart.getDate();
+                LocalDate end = datePickerRangeEnd.getDate();
+                if (start == null || end == null) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Pilih tanggal Dari dan Sampai", "Validasi", javax.swing.JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                if (end.isBefore(start)) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Tanggal Sampai tidak boleh sebelum tanggal Dari", "Validasi", javax.swing.JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                currentTransactions = controller.getTransactions(start.toString(), end.toString());
+                currentPeriodLabel = start.format(DISPLAY_DATE) + " s/d " + end.format(DISPLAY_DATE);
+                break;
+            }
+            default: // MODE_ALL
+                currentTransactions = controller.getAllTransactions();
+                currentPeriodLabel = MODE_ALL;
+        }
+
+        populateTable(currentTransactions);
+    }
+
+    private void populateTable(List<Transaction> transactions) {
+        tableModel.setRowCount(0);
+        for (Transaction t : transactions) {
+            tableModel.addRow(new Object[]{
+                    t.getTransactionCode(),
+                    t.getUsername(),
+                    CurrencyFormatter.format(t.getTotal()),
+                    CurrencyFormatter.format(t.getPayment()),
+                    CurrencyFormatter.format(t.getChangeAmount()),
+                    t.getTransactionDate() != null ? t.getTransactionDate().format(DATE_FORMAT) : ""
+            });
+        }
+        BigDecimal total = controller.getTotalSales(transactions);
+        lblTotal.setText("Total Penjualan: " + CurrencyFormatter.format(total));
+    }
+
+    /**
+     * Menampilkan dialog produk terlaris (bestSeller=true) atau produk
+     * paling kurang laku/tidak laku (bestSeller=false), mengikuti periode
+     * filter yang sedang aktif (atau sepanjang waktu jika mode "Semua Transaksi").
+     */
+    private void showProductRanking(boolean bestSeller) {
+        String[] range = getCurrentDateRangeOrNull();
+        List<Object[]> ranking = bestSeller
+                ? (range == null ? controller.getBestSellingProductsAll() : controller.getBestSellingProducts(range[0], range[1]))
+                : (range == null ? controller.getWorstSellingProductsAll() : controller.getWorstSellingProducts(range[0], range[1]));
+
+        if (ranking.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Tidak ada data produk untuk periode ini");
+            return;
+        }
+
+        DefaultTableModel rankModel = new DefaultTableModel(
+                new String[]{"Nama Produk", "Jumlah Terjual", "Total Penjualan"}, 0) {
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+        for (Object[] row : ranking) {
+            Object[] formattedRow = row.clone();
+            formattedRow[2] = CurrencyFormatter.format((BigDecimal) row[2]);
+            rankModel.addRow(formattedRow);
+        }
+        javax.swing.JTable rankTable = new javax.swing.JTable(rankModel);
+        rankTable.setRowHeight(24);
+        javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(rankTable);
+        scrollPane.setPreferredSize(new Dimension(450, 280));
+
+        javax.swing.JOptionPane.showMessageDialog(this, scrollPane,
+                bestSeller ? "Produk Terlaris (" + currentPeriodLabel + ")" : "Produk Kurang Laku (" + currentPeriodLabel + ")",
+                javax.swing.JOptionPane.PLAIN_MESSAGE);
+    }
+
+    /** @return {start, end} dalam format yyyy-MM-dd, atau null jika mode "Semua Transaksi" (sepanjang waktu). */
+    private String[] getCurrentDateRangeOrNull() {
+        String mode = (String) comboFilterMode.getSelectedItem();
+        switch (mode) {
+            case MODE_DATE: {
+                LocalDate d = datePickerSingle.getDate();
+                return d == null ? null : new String[]{d.toString(), d.toString()};
+            }
+            case MODE_MONTH: {
+                int month = comboMonth.getSelectedIndex() + 1;
+                int year = (Integer) spinnerYearForMonth.getValue();
+                LocalDate start = LocalDate.of(year, month, 1);
+                LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+                return new String[]{start.toString(), end.toString()};
+            }
+            case MODE_YEAR: {
+                int year = (Integer) spinnerYearOnly.getValue();
+                return new String[]{year + "-01-01", year + "-12-31"};
+            }
+            case MODE_RANGE: {
+                LocalDate start = datePickerRangeStart.getDate();
+                LocalDate end = datePickerRangeEnd.getDate();
+                return (start == null || end == null) ? null : new String[]{start.toString(), end.toString()};
+            }
+            default:
+                return null; // MODE_ALL -> sepanjang waktu
+        }
+    }
 }

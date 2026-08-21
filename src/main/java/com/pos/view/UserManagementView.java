@@ -7,6 +7,11 @@ import com.pos.controller.UserController;
 import com.pos.model.User;
 import com.pos.util.SessionManager;
 import javax.swing.table.DefaultTableModel;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.util.List;
 /**
  *
@@ -27,6 +32,13 @@ public class UserManagementView extends javax.swing.JPanel {
         }
     };
     tblUser.setModel(tableModel);
+
+    // ============================================================
+    // CATATAN: applyModernUI() SENGAJA dipanggil di luar initComponents(),
+    // supaya styling tabel & tombol tidak hilang kalau tab Design tidak
+    // sengaja dibuka lagi di NetBeans.
+    // ============================================================
+    applyModernUI();
 
     loadUsers();
 }
@@ -111,6 +123,124 @@ public class UserManagementView extends javax.swing.JPanel {
                 .addGap(29, 29, 29))
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    /**
+     * Modernisasi tampilan Manajemen User supaya konsisten dengan tema
+     * Manajemen Produk & Laporan Penjualan: header tabel gelap, baris
+     * selang-seling dengan padding rapi, tombol flat berwarna, dan layout
+     * yang fleksibel mengikuti ukuran window.
+     */
+    private void applyModernUI() {
+        lblTitle.setForeground(new Color(0x2C3E50));
+
+        styleActionButton(btnAdd, new Color(0x2C3E50));
+        styleActionButton(btnEdit, new Color(0x2980B9));
+        styleActionButton(btnDelete, new Color(0xC0392B));
+
+        // --- Rebuild layout: tabel melar mengikuti ukuran window ---
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 900, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTitle)
+                    .addComponent(btnAdd))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 400, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnEdit)
+                    .addComponent(btnDelete))
+                .addContainerGap())
+        );
+
+        // --- Styling tabel: header gelap, baris selang-seling, padding rapi ---
+        tblUser.setRowHeight(26);
+        tblUser.setShowGrid(false);
+        tblUser.setIntercellSpacing(new Dimension(0, 0));
+        tblUser.setSelectionBackground(new Color(0xD6EAF8));
+        tblUser.setSelectionForeground(Color.BLACK);
+        tblUser.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tblUser.setFillsViewportHeight(true);
+
+        javax.swing.table.JTableHeader header = tblUser.getTableHeader();
+        header.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        header.setPreferredSize(new Dimension(header.getWidth(), 34));
+        header.setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                javax.swing.JLabel c = (javax.swing.JLabel) super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+                c.setBackground(new Color(0x26272B));
+                c.setForeground(Color.WHITE);
+                c.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                c.setOpaque(true);
+                c.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
+                return c;
+            }
+        });
+
+        javax.swing.table.DefaultTableCellRenderer stripedRenderer = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                if (!isSelected) {
+                    c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(0xF4F6F7));
+                }
+                setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                // ID & Role -> center (nilai pendek); Username & Nama Lengkap -> kiri (teks)
+                setHorizontalAlignment(column == 0 || column == 3
+                        ? javax.swing.SwingConstants.CENTER
+                        : javax.swing.SwingConstants.LEFT);
+                return c;
+            }
+        };
+        for (int i = 0; i < tblUser.getColumnCount(); i++) {
+            tblUser.getColumnModel().getColumn(i).setCellRenderer(stripedRenderer);
+        }
+        if (tblUser.getColumnCount() >= 4) {
+            tblUser.getColumnModel().getColumn(0).setPreferredWidth(60);  // ID
+            tblUser.getColumnModel().getColumn(1).setPreferredWidth(180); // Username
+            tblUser.getColumnModel().getColumn(2).setPreferredWidth(260); // Nama Lengkap
+            tblUser.getColumnModel().getColumn(3).setPreferredWidth(120); // Role
+        }
+    }
+
+    private void styleActionButton(javax.swing.JButton btn, Color bg) {
+        // setUI(BasicButtonUI) memaksa tombol digambar "flat" oleh Swing,
+        // bukan tema native Windows, supaya warna custom benar-benar terlihat.
+        btn.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        btn.setBackground(bg);
+        btn.setForeground(Color.WHITE);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setContentAreaFilled(true);
+        btn.setOpaque(true);
+        btn.setBorderPainted(false);
+        btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    }
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
     showUserForm(null);        // TODO add your handling code here:

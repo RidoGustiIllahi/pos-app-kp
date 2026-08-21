@@ -8,12 +8,14 @@ import java.math.BigDecimal;
 public class Product {
     private int id;
     private String code;
+    private String barcode;
     private String name;
     private int categoryId;
     private String categoryName; // hasil join, hanya untuk tampilan
     private BigDecimal price;
     private int stock;
     private String imagePath;
+    private byte[] imageData;
 
     public Product() {
     }
@@ -32,6 +34,14 @@ public class Product {
 
     public void setCode(String code) {
         this.code = code;
+    }
+
+    public String getBarcode() {
+        return barcode;
+    }
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode;
     }
 
     public String getName() {
@@ -80,6 +90,14 @@ public class Product {
     
     public void setImagePath(String imagePath) {
         this.imagePath = imagePath; 
+    }
+
+    public byte[] getImageData() {
+        return imageData;
+    }
+
+    public void setImageData(byte[] imageData) {
+        this.imageData = imageData;
     }
 
     @Override

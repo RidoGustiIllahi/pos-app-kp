@@ -6,7 +6,18 @@ package com.pos.view;
 import com.pos.controller.ProductController;
 import com.pos.model.Category;
 import com.pos.model.Product;
+import com.pos.util.CurrencyFormatter;
+import javax.imageio.ImageIO;
 import javax.swing.table.DefaultTableModel;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.util.List;
 /**
@@ -16,17 +27,28 @@ import java.util.List;
 public class ProductView extends javax.swing.JPanel {
     private final ProductController controller = new ProductController();
     private DefaultTableModel tableModel;
+    private List<Product> currentProducts = new java.util.ArrayList<>();
+    private javax.swing.JButton btnExportPdf;
+    private javax.swing.JButton btnExportExcel;
+
     /**
      * Creates new form ProductView
      */
     public ProductView() {
         initComponents();
-        tableModel = new DefaultTableModel(new String[]{"ID", "Kode", "Nama", "Kategori", "Harga", "Stok"}, 0) {
+        tableModel = new DefaultTableModel(new String[]{"No", "Kode", "Nama", "Kategori", "Harga", "Stok"}, 0) {
         public boolean isCellEditable(int row, int col) {
             return false;
         }
     };
     tblProduct.setModel(tableModel);
+
+    // ============================================================
+    // CATATAN: applyModernUI() SENGAJA dipanggil di luar initComponents(),
+    // supaya perbaikan tampilan (tombol export, styling tabel, layout
+    // fleksibel) tidak hilang kalau tab Design tidak sengaja dibuka lagi.
+    // ============================================================
+    applyModernUI();
 
     loadProducts("");
 }
@@ -124,6 +146,199 @@ public class ProductView extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Modernisasi tampilan Manajemen Produk: menambahkan tombol Export PDF
+     * & Export Excel, membuat tabel & search field lebih fleksibel (ikut
+     * melar mengikuti ukuran window), serta mempercantik warna header
+     * tabel, garis-garis baris (striping), dan tombol-tombol.
+     * Dipanggil dari constructor, DI LUAR initComponents().
+     */
+    private void applyModernUI() {
+        // --- Buat tombol baru ---
+        btnExportPdf = new javax.swing.JButton("Cetak PDF");
+        btnExportExcel = new javax.swing.JButton("Export Excel");
+
+        Color pdfColor = new Color(0xC0392B);
+        Color excelColor = new Color(0x1E7E34);
+        styleActionButton(btnExportPdf, pdfColor);
+        styleActionButton(btnExportExcel, excelColor);
+        styleActionButton(btnAdd, new Color(0x2C3E50));
+        styleActionButton(btnSearch, new Color(0x2C3E50));
+        styleActionButton(btnEdit, new Color(0x2980B9));
+        styleActionButton(btnDelete, new Color(0xC0392B));
+
+        btnExportPdf.addActionListener(e -> com.pos.util.ProductExporter.exportToPdf(
+                currentProducts, (javax.swing.JFrame) javax.swing.SwingUtilities.getWindowAncestor(this)));
+        btnExportExcel.addActionListener(e -> com.pos.util.ProductExporter.exportToExcel(
+                currentProducts, (javax.swing.JFrame) javax.swing.SwingUtilities.getWindowAncestor(this)));
+
+        // --- Search field: border modern + placeholder sederhana ---
+        txtSearch.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                new RoundedBorder(new Color(0xBDC3C7), 14),
+                javax.swing.BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        txtSearch.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+
+        // --- Live search: setiap teks berubah (termasuk saat dihapus/dikosongkan)
+        // langsung tampilkan ulang hasilnya -- kalau kosong, otomatis tampil semua produk lagi.
+        txtSearch.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { loadProducts(txtSearch.getText().trim()); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { loadProducts(txtSearch.getText().trim()); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { loadProducts(txtSearch.getText().trim()); }
+        });
+
+        lblTitle.setForeground(new Color(0x2C3E50));
+
+        // --- Rebuild layout: baris tombol jadi fleksibel, tabel melar mengisi ruang ---
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnExportExcel, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 900, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblTitle)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSearch)
+                    .addComponent(btnExportPdf)
+                    .addComponent(btnExportExcel)
+                    .addComponent(btnAdd))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 300, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnDelete)
+                    .addComponent(btnEdit))
+                .addContainerGap())
+        );
+
+        // --- Styling tabel: header gelap, baris selang-seling, rapi ---
+        tblProduct.setRowHeight(26);
+        tblProduct.setShowGrid(false);
+        tblProduct.setIntercellSpacing(new Dimension(0, 0));
+        tblProduct.setSelectionBackground(new Color(0xD6EAF8));
+        tblProduct.setSelectionForeground(Color.BLACK);
+        tblProduct.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tblProduct.setFillsViewportHeight(true);
+
+        javax.swing.table.JTableHeader header = tblProduct.getTableHeader();
+        header.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        header.setPreferredSize(new Dimension(header.getWidth(), 34));
+        header.setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                javax.swing.JLabel c = (javax.swing.JLabel) super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+                c.setBackground(new Color(0x26272B));
+                c.setForeground(Color.WHITE);
+                c.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                c.setOpaque(true);
+                c.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
+                return c;
+            }
+        });
+
+        javax.swing.table.DefaultTableCellRenderer stripedRenderer = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                if (!isSelected) {
+                    c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(0xF4F6F7));
+                }
+                // Padding kiri-kanan supaya teks antar kolom tidak berdempetan/nempel ke tepi
+                setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                // No & Stok -> center (angka pendek); Harga -> kanan (nilai uang); sisanya -> kiri (teks)
+                if (column == 0 || column == 5) {
+                    setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                } else if (column == 4) {
+                    setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+                } else {
+                    setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+                }
+                return c;
+            }
+        };
+        for (int i = 0; i < tblProduct.getColumnCount(); i++) {
+            tblProduct.getColumnModel().getColumn(i).setCellRenderer(stripedRenderer);
+        }
+        if (tblProduct.getColumnCount() >= 6) {
+            tblProduct.getColumnModel().getColumn(0).setPreferredWidth(50);  // No
+            tblProduct.getColumnModel().getColumn(1).setPreferredWidth(100); // Kode
+            tblProduct.getColumnModel().getColumn(2).setPreferredWidth(240); // Nama
+            tblProduct.getColumnModel().getColumn(3).setPreferredWidth(150); // Kategori
+            tblProduct.getColumnModel().getColumn(4).setPreferredWidth(130); // Harga
+            tblProduct.getColumnModel().getColumn(5).setPreferredWidth(80);  // Stok
+        }
+    }
+
+    private void styleActionButton(javax.swing.JButton btn, Color bg) {
+        // setUI(BasicButtonUI) memaksa tombol digambar "flat" oleh Swing sendiri,
+        // bukan oleh tema native Windows — supaya setBackground/setForeground
+        // custom di bawah ini benar-benar terlihat (di Windows L&F, warna custom
+        // sering diabaikan/ketimpa tema asli sehingga tombol tampak putih kosong).
+        btn.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        btn.setBackground(bg);
+        btn.setForeground(Color.WHITE);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setContentAreaFilled(true);
+        btn.setOpaque(true);
+        btn.setBorderPainted(false);
+        btn.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    }
+
+    /** Border sederhana dengan sudut membulat, dipakai untuk kolom pencarian. */
+    private static class RoundedBorder extends javax.swing.border.AbstractBorder {
+        private final Color color;
+        private final int radius;
+
+        RoundedBorder(Color color, int radius) {
+            this.color = color;
+            this.radius = radius;
+        }
+
+        @Override
+        public void paintBorder(Component c, java.awt.Graphics g, int x, int y, int width, int height) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(color);
+            g2.drawRoundRect(x, y, width - 1, height - 1, radius, radius);
+            g2.dispose();
+        }
+
+        @Override
+        public java.awt.Insets getBorderInsets(Component c) {
+            return new java.awt.Insets(4, 8, 4, 8);
+        }
+    }
+
     private void txtSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSearchActionPerformed
     loadProducts(txtSearch.getText().trim());        // TODO add your handling code here:
     }//GEN-LAST:event_txtSearchActionPerformed
@@ -154,9 +369,10 @@ public class ProductView extends javax.swing.JPanel {
  
     private void loadProducts(String keyword) {
     tableModel.setRowCount(0);
-    List<Product> products = keyword.isEmpty() ? controller.getAllProducts() : controller.searchProducts(keyword);
-    for (Product p : products) {
-        tableModel.addRow(new Object[]{p.getId(), p.getCode(), p.getName(), p.getCategoryName(), p.getPrice(), p.getStock()});
+    currentProducts = keyword.isEmpty() ? controller.getAllProducts() : controller.searchProducts(keyword);
+    int no = 1;
+    for (Product p : currentProducts) {
+        tableModel.addRow(new Object[]{no++, p.getCode(), p.getName(), p.getCategoryName(), CurrencyFormatter.format(p.getPrice()), p.getStock()});
     }
 }
 
@@ -166,16 +382,8 @@ private void editSelected() {
         javax.swing.JOptionPane.showMessageDialog(this, "Pilih produk terlebih dahulu");
         return;
     }
-    int id = (int) tableModel.getValueAt(row, 0);
-    Product p = findProductById(id);
+    Product p = currentProducts.get(row);
     if (p != null) showProductForm(p);
-}
-
-private Product findProductById(int id) {
-    for (Product p : controller.getAllProducts()) {
-        if (p.getId() == id) return p;
-    }
-    return null;
 }
 
 private void deleteSelected() {
@@ -184,7 +392,7 @@ private void deleteSelected() {
         javax.swing.JOptionPane.showMessageDialog(this, "Pilih produk terlebih dahulu");
         return;
     }
-    int id = (int) tableModel.getValueAt(row, 0);
+    int id = currentProducts.get(row).getId();
     int confirm = javax.swing.JOptionPane.showConfirmDialog(this, "Hapus produk ini?", "Konfirmasi", javax.swing.JOptionPane.YES_NO_OPTION);
     if (confirm == javax.swing.JOptionPane.YES_OPTION) {
         controller.deleteProduct(id);
@@ -193,10 +401,17 @@ private void deleteSelected() {
 }
 
 private void showProductForm(Product existing) {
+    javax.swing.JTextField txtBarcode = new javax.swing.JTextField(existing != null && existing.getBarcode() != null ? existing.getBarcode() : "");
     javax.swing.JTextField txtCode = new javax.swing.JTextField(existing != null ? existing.getCode() : "");
     javax.swing.JTextField txtName = new javax.swing.JTextField(existing != null ? existing.getName() : "");
     javax.swing.JTextField txtPrice = new javax.swing.JTextField(existing != null ? existing.getPrice().toPlainString() : "");
     javax.swing.JTextField txtStock = new javax.swing.JTextField(existing != null ? String.valueOf(existing.getStock()) : "");
+
+    // Scanner USB/Bluetooth barcode bekerja seperti keyboard: dia "mengetik" digit
+    // barcode lalu menekan Enter secara otomatis. Supaya Enter itu TIDAK langsung
+    // mengklik tombol OK dialog (yang akan submit form sebelum field lain diisi),
+    // kita alihkan fokus ke field berikutnya (Kode Produk) saat Enter ditekan di sini.
+    txtBarcode.addActionListener(e -> txtCode.requestFocusInWindow());
 
     List<Category> categories = controller.getAllCategories();
     javax.swing.JComboBox<Category> comboCategory = new javax.swing.JComboBox<>();
@@ -211,27 +426,90 @@ private void showProductForm(Product existing) {
     }
 
     // ============================================================
-    // 🖼️ KOMPONEN GAMBAR (LANGKAH 8)
+    // 🖼️ KOMPONEN GAMBAR — sekarang disimpan sebagai DATA (BLOB) di
+    // database, bukan cuma alamat path filenya. File yang dipilih
+    // langsung dibaca isinya (byte demi byte) ke memori, di-resize
+    // dulu supaya ukurannya wajar buat disimpan ke database, lalu
+    // itu byte[]-nya yang ikut tersimpan saat form di-submit.
     // ============================================================
+    // Holder karena variabel yang dipakai di dalam lambda harus "effectively final"
+    final byte[][] pickedImageData = { existing != null ? existing.getImageData() : null };
+    final String[] pickedFileName = { existing != null ? existing.getImagePath() : null };
+
     javax.swing.JButton btnImage = new javax.swing.JButton("Pilih Gambar...");
-    javax.swing.JLabel lblImagePath = new javax.swing.JLabel(existing != null && existing.getImagePath() != null
-            ? existing.getImagePath() : "Belum ada gambar");
-    lblImagePath.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 10));
-    lblImagePath.setForeground(java.awt.Color.GRAY);
+    javax.swing.JLabel lblImagePreview = new javax.swing.JLabel();
+    lblImagePreview.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+    lblImagePreview.setPreferredSize(new Dimension(60, 60));
+    lblImagePreview.setBorder(javax.swing.BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+
+    javax.swing.JLabel lblImageStatus = new javax.swing.JLabel();
+    lblImageStatus.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 10));
+    lblImageStatus.setForeground(Color.GRAY);
+
+    Runnable refreshPreview = () -> {
+        if (pickedImageData[0] != null) {
+            try {
+                BufferedImage img = ImageIO.read(new ByteArrayInputStream(pickedImageData[0]));
+                Image scaled = img.getScaledInstance(60, 60, Image.SCALE_SMOOTH);
+                lblImagePreview.setIcon(new javax.swing.ImageIcon(scaled));
+                lblImagePreview.setText(null);
+            } catch (Exception ex) {
+                lblImagePreview.setIcon(null);
+                lblImagePreview.setText("?");
+            }
+            lblImageStatus.setText(pickedFileName[0] != null ? pickedFileName[0] : "(gambar tersimpan)");
+        } else {
+            lblImagePreview.setIcon(null);
+            lblImagePreview.setText("Tidak ada");
+            lblImageStatus.setText("Belum ada gambar");
+        }
+    };
+    refreshPreview.run();
 
     btnImage.addActionListener(e -> {
         javax.swing.JFileChooser fc = new javax.swing.JFileChooser();
         fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
                 "Gambar (jpg, png)", "jpg", "jpeg", "png"));
         if (fc.showOpenDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
-            lblImagePath.setText(fc.getSelectedFile().getAbsolutePath());
+            try {
+                java.io.File selectedFile = fc.getSelectedFile();
+                BufferedImage original = ImageIO.read(selectedFile);
+                if (original == null) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "File yang dipilih bukan gambar yang valid", "Gagal", javax.swing.JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                // Perkecil gambar kalau lebih besar dari 500px (sisi terpanjang),
+                // supaya ukuran data yang disimpan ke database tidak kebesaran.
+                int maxSide = 500;
+                int w = original.getWidth(), h = original.getHeight();
+                if (w > maxSide || h > maxSide) {
+                    double ratio = Math.min((double) maxSide / w, (double) maxSide / h);
+                    int newW = (int) (w * ratio), newH = (int) (h * ratio);
+                    Image scaledImg = original.getScaledInstance(newW, newH, Image.SCALE_SMOOTH);
+                    BufferedImage resized = new BufferedImage(newW, newH, BufferedImage.TYPE_INT_RGB);
+                    resized.getGraphics().drawImage(scaledImg, 0, 0, null);
+                    original = resized;
+                }
+
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                ImageIO.write(original, "jpg", baos);
+
+                pickedImageData[0] = baos.toByteArray();
+                pickedFileName[0] = selectedFile.getName();
+                refreshPreview.run();
+            } catch (Exception ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Gagal membaca gambar: " + ex.getMessage(), "Gagal", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
         }
     });
 
     // ============================================================
-    // PANEL FORM - GridLayout 7x2 (5 input + 2 gambar)
+    // PANEL FORM - GridLayout 9x2 (barcode + 5 input + preview + 2 gambar)
     // ============================================================
-    javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(7, 2, 5, 5));  // ← 5 diubah jadi 7
+    javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(9, 2, 5, 5));  // ← 8 diubah jadi 9
+    panel.add(new javax.swing.JLabel("Barcode (scan di sini):"));
+    panel.add(txtBarcode);
     panel.add(new javax.swing.JLabel("Kode Produk:"));
     panel.add(txtCode);
     panel.add(new javax.swing.JLabel("Nama Produk:"));
@@ -244,25 +522,31 @@ private void showProductForm(Product existing) {
     panel.add(txtStock);
 
     // ============================================================
-    // 🖼️ TAMBAHKAN KOMPONEN GAMBAR KE PANEL (Baris ke-6 & 7)
+    // 🖼️ KOMPONEN GAMBAR: preview thumbnail + tombol pilih + nama file
     // ============================================================
-    // Baris ke-6: Label "Gambar:" + Tombol "Pilih Gambar..."
+    panel.add(new javax.swing.JLabel("Preview:"));
+    panel.add(lblImagePreview);
+
     panel.add(new javax.swing.JLabel("Gambar:"));
     panel.add(btnImage);
 
-    // Baris ke-7: Label kosong (spacer) + Label path gambar
     panel.add(new javax.swing.JLabel(""));  // spacer
-    panel.add(lblImagePath);
+    panel.add(lblImageStatus);
 
     // ============================================================
     // TAMPILKAN DIALOG
     // ============================================================
+    // Fokuskan ke kolom Barcode begitu dialog tampil, supaya kasir/admin
+    // bisa langsung scan barcode produk tanpa perlu klik dulu.
+    javax.swing.SwingUtilities.invokeLater(txtBarcode::requestFocusInWindow);
+
     int result = javax.swing.JOptionPane.showConfirmDialog(this, panel,
             existing != null ? "Edit Produk" : "Tambah Produk", javax.swing.JOptionPane.OK_CANCEL_OPTION);
 
     if (result == javax.swing.JOptionPane.OK_OPTION) {
         try {
             Product p = existing != null ? existing : new Product();
+            p.setBarcode(txtBarcode.getText().trim());
             p.setCode(txtCode.getText().trim());
             p.setName(txtName.getText().trim());
             Category selectedCategory = (Category) comboCategory.getSelectedItem();
@@ -271,9 +555,12 @@ private void showProductForm(Product existing) {
             p.setStock(Integer.parseInt(txtStock.getText().trim()));
 
             // ============================================================
-            // 🖼️ SIMPAN PATH GAMBAR (LANGKAH 8)
+            // 🖼️ SIMPAN GAMBAR SEBAGAI DATA (BLOB), bukan cuma path.
+            // pickedImageData[0] sudah berisi byte[] gambar yang sudah
+            // di-resize (hasil pilih file / gambar lama kalau tidak diganti).
             // ============================================================
-            p.setImagePath(lblImagePath.getText().equals("Belum ada gambar") ? null : lblImagePath.getText());
+            p.setImageData(pickedImageData[0]);
+            p.setImagePath(pickedFileName[0]); // nama file asli, cuma buat referensi/tampilan teks
 
             String error = existing != null ? controller.updateProduct(p) : controller.addProduct(p);
             if (error != null) {

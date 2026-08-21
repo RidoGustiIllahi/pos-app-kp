@@ -44,15 +44,31 @@ public class ProductDAO {
         return null;
     }
 
+    /** Dipakai untuk lookup exact-match saat scan barcode (Transaksi Penjualan). */
+    public Product getProductByBarcode(String barcode) {
+        String sql = "SELECT p.*, c.name AS category_name FROM products p " +
+                     "LEFT JOIN categories c ON p.category_id = c.id WHERE p.barcode = ?";
+        try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
+            ps.setString(1, barcode);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return mapRow(rs);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public List<Product> searchProducts(String keyword) {
         List<Product> list = new ArrayList<>();
         String sql = "SELECT p.*, c.name AS category_name FROM products p " +
                      "LEFT JOIN categories c ON p.category_id = c.id " +
-                     "WHERE p.code LIKE ? OR p.name LIKE ? ORDER BY p.id";
+                     "WHERE p.code LIKE ? OR p.name LIKE ? OR p.barcode LIKE ? ORDER BY p.id";
         try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
             String like = "%" + keyword + "%";
             ps.setString(1, like);
             ps.setString(2, like);
+            ps.setString(3, like);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) list.add(mapRow(rs));
             }
@@ -63,15 +79,20 @@ public class ProductDAO {
     }
 
     public boolean addProduct(Product p) {
-        //  PERUBAHAN: Menambahkan image_path ke query INSERT
-        String sql = "INSERT INTO products (code, name, category_id, price, stock, image_path) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO products (code, barcode, name, category_id, price, stock, image_path, image_data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
             ps.setString(1, p.getCode());
-            ps.setString(2, p.getName());
-            ps.setInt(3, p.getCategoryId());
-            ps.setBigDecimal(4, p.getPrice());
-            ps.setInt(5, p.getStock());
-            ps.setString(6, p.getImagePath()); //  TAMBAHAN: set image_path
+            ps.setString(2, (p.getBarcode() == null || p.getBarcode().isBlank()) ? null : p.getBarcode());
+            ps.setString(3, p.getName());
+            ps.setInt(4, p.getCategoryId());
+            ps.setBigDecimal(5, p.getPrice());
+            ps.setInt(6, p.getStock());
+            ps.setString(7, p.getImagePath());
+            if (p.getImageData() != null) {
+                ps.setBytes(8, p.getImageData());
+            } else {
+                ps.setNull(8, java.sql.Types.LONGVARBINARY);
+            }
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -80,16 +101,21 @@ public class ProductDAO {
     }
 
     public boolean updateProduct(Product p) {
-        //  PERUBAHAN: Menambahkan image_path ke query UPDATE
-        String sql = "UPDATE products SET code=?, name=?, category_id=?, price=?, stock=?, image_path=? WHERE id=?";
+        String sql = "UPDATE products SET code=?, barcode=?, name=?, category_id=?, price=?, stock=?, image_path=?, image_data=? WHERE id=?";
         try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
             ps.setString(1, p.getCode());
-            ps.setString(2, p.getName());
-            ps.setInt(3, p.getCategoryId());
-            ps.setBigDecimal(4, p.getPrice());
-            ps.setInt(5, p.getStock());
-            ps.setString(6, p.getImagePath()); //  TAMBAHAN: set image_path
-            ps.setInt(7, p.getId());
+            ps.setString(2, (p.getBarcode() == null || p.getBarcode().isBlank()) ? null : p.getBarcode());
+            ps.setString(3, p.getName());
+            ps.setInt(4, p.getCategoryId());
+            ps.setBigDecimal(5, p.getPrice());
+            ps.setInt(6, p.getStock());
+            ps.setString(7, p.getImagePath());
+            if (p.getImageData() != null) {
+                ps.setBytes(8, p.getImageData());
+            } else {
+                ps.setNull(8, java.sql.Types.LONGVARBINARY);
+            }
+            ps.setInt(9, p.getId());
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -108,16 +134,34 @@ public class ProductDAO {
         }
     }
 
+    /** Dipakai saat validasi barcode unik ketika EDIT produk (barcode boleh sama dengan milik produk itu sendiri). */
+    public Product getProductByBarcodeExcludingId(String barcode, int excludeId) {
+        String sql = "SELECT p.*, c.name AS category_name FROM products p " +
+                     "LEFT JOIN categories c ON p.category_id = c.id WHERE p.barcode = ? AND p.id <> ?";
+        try (PreparedStatement ps = DatabaseConnection.getConnection().prepareStatement(sql)) {
+            ps.setString(1, barcode);
+            ps.setInt(2, excludeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return mapRow(rs);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     private Product mapRow(ResultSet rs) throws SQLException {
         Product p = new Product();
         p.setId(rs.getInt("id"));
         p.setCode(rs.getString("code"));
+        p.setBarcode(rs.getString("barcode"));
         p.setName(rs.getString("name"));
         p.setCategoryId(rs.getInt("category_id"));
         p.setCategoryName(rs.getString("category_name"));
         p.setPrice(rs.getBigDecimal("price"));
         p.setStock(rs.getInt("stock"));
         p.setImagePath(rs.getString("image_path")); //  TAMBAHAN: mapping image_path dari database
+        p.setImageData(rs.getBytes("image_data")); //  BARU: mapping data gambar (BLOB) dari database
         return p;
     }
 }
